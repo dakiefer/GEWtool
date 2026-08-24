@@ -1,0 +1,13 @@
+{
+"name":"wood (beech)",
+"rho":691,
+"C":[[15.867e9, 1.6816e9, 1.1829e9,      0e9,      0e9,      0e9],
+     [1.6816e9, 2.4706e9, 0.6630e9,      0e9,      0e9,      0e9],
+     [1.1829e9, 0.6630e9, 0.8204e9,      0e9,      0e9,      0e9],
+     [     0e9,      0e9,      0e9, 1.2837e9,      0e9,      0e9],
+     [     0e9,      0e9,      0e9,      0e9, 0.8547e9,      0e9],
+     [     0e9,      0e9,      0e9,      0e9,      0e9, 0.4854e9]],
+"symmetry":"orthotropic",
+"source":"S. Hering, D. Keunecke, and P. Niemz, “Moisture-dependent orthotropic elasticity of beech wood,” Wood Sci Technol, vol. 46, no. 5, pp. 927–938, Sep. 2012, doi: 10.1007/s00226-011-0449-4.",
+"comment":"At about 12 percent moisture content. Considers symmetric part of stiffness only."
+}

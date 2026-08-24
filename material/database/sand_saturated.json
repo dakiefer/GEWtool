@@ -1,0 +1,9 @@
+{
+"name": "sand (saturated)",
+"symmetry": "isotropic",
+"lambda": 5.89e+9,
+"mu": 0.147e+9,
+"rho": 2020,
+"source":"E. Leinov, M. J. S. Lowe, and P. Cawley, “Investigation of guided wave propagation and attenuation in pipe buried in sand,” Journal of Sound and Vibration, vol. 347, pp. 96–114, Jul. 2015, doi: 10.1016/j.jsv.2015.02.036.",
+"comment":"Wave velocities are the mean values from [68] in Table 1 of Leinov together with a density that seams realistic for saturated sand."
+}
