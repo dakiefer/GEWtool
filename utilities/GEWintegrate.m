@@ -27,8 +27,10 @@ function [I] = GEWintegrate(gew, f, ls, dim)
 if nargin < 4
     dim = 3; % dimension to be integrated;
 end
+allLayers = false;
 if nargin < 3 || isempty(ls)
     ls =  1:gew.geom.nLay;
+    allLayers = true; 
 end
 s = size(f{1}); s(dim) = []; % remove dimension to be integrated
 if length(s) < 2, s(end+1) = 1; end % matlab needs strange 2d-size for vectors
@@ -48,6 +50,9 @@ for l = ls  % for every layer specified in ls
         integrand = f{l};
     end
     I = I + reshape( sum(w.*integrand*hi, dim) , s ); % reshape removes the singleton dimension
+end
+if gew.geom.symmetrized && allLayers
+    I = 2*I; 
 end
 
 end
