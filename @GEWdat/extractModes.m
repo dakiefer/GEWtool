@@ -16,9 +16,12 @@ function datRed = extractModes(dat, indk, indw)
 % 
 % Return value: 
 % - datRed:   dispersion data structure consistent to dat but reduced to the
-%             desired modes.
+%             desired modes. This means that datRed.k(i,j) == dat.k(i,j) is 
+%             guaranteed if i and j are within bounds in both. datRed may
+%             contain many nan values to accomodate for this. To remove these,
+%             use compress().
 % 
-% 2024-2025 - Daniel A. Kiefer, Institut Langevin, ESPCI Paris, CNRS, France
+% 2024-2026 - Daniel A. Kiefer, Institut Langevin, CNRS, France
 
 if ~isscalar(dat) % extract recursively for every waveguide problem in the vector "dat"
     extract = @(datObj) extractModes(datObj, indk, indw);
@@ -36,10 +39,33 @@ if nargin < 3
     end
     indw = any(sel,1);
     indk = any(sel,2);
-    dat.k(~sel) = nan; 
-    dat.w(~sel) = nan; 
+    % overwrite with NaN, only necessary if the below cropping is not
+    % sufficient:
+    if dat.atConst ~= "k" % at constant w or none
+        if isreal(dat.k)
+            dat.k(~sel) = nan; 
+        else 
+            dat.k(~sel) = nan + 1i*nan; 
+        end
+    elseif dat.atConst ~= "w" % at constant k or none
+        dat.w(~sel) = nan; 
+    end
 end
 
-datRed = GEWdat(dat.gew, dat.k(indk,indw), dat.w(indk,indw), dat.Psi(indk,indw,:)); 
+% crop: 
+k = dat.k(indk,indw); 
+w = dat.w(indk,indw); 
+if ~isempty(dat.Psi)
+    Psi = dat.Psi(indk,indw,:);
+else
+    Psi = []; 
+end
+
+if isa(dat,'GEWdatLeaky')
+    datRed = GEWdatLeaky(dat.gew, k, w, Psi); 
+else
+    datRed = GEWdat(dat.gew, k, w, Psi); 
+end
+datRed.atConst = dat.atConst; 
 
 end
