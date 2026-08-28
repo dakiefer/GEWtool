@@ -41,9 +41,9 @@ methods
         if nargin > 3
             obj.Psi = Psi;
         end
-        if iscolumn(k) || all(k == k(:,1), 'all')   % k was imposed, w was computed
+        if ~isempty(k) & ( iscolumn(k) || all(k == k(:,1), 'all') )  % k was imposed, w was computed
             obj.atConst = "k";
-        elseif isrow(w) || all(w == w(1,:), 'all')  % w was imposed, k was computed
+        elseif ~isempty(w) & ( isrow(w) || all(w == w(1,:), 'all') )  % w was imposed, k was computed
             obj.atConst = "w";
         else
             obj.atConst = "none"; 
