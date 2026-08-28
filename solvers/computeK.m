@@ -112,7 +112,10 @@ function dat = computeK(gews, w, nModes, opts)
                 warning('I was not able to re-order modes by proximity (tracing). Modes will be unordered.')
             end
             if ~isempty(u) && ~isempty(ind) % order eigenvectors if mode matching was successful
-                for n = 1:size(kh,2), u(:,n,:) = u(ind(:,n),n,:); end % same ordering 
+                [n,m,p] = size(u);
+                lin = ind + (0:m-1)*n;  % n x m -> linear indices per column
+                u = reshape(u, n*m, p); % (n*m) x p
+                u = reshape(u(lin(:), :), n, m, p);
             end
         end
 
