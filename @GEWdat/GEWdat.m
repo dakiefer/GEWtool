@@ -4,7 +4,7 @@ classdef GEWdat
 % 
 % See also computeW, computeK.
 % 
-% 2024 - Daniel A. Kiefer, Institut Langevin, ESPCI Paris, France
+% 2024-2026 - Daniel A. Kiefer, Institut Langevin, CNRS, France
 
 properties (Access = public)
     gew          % Waveguide description
@@ -15,6 +15,7 @@ properties (Access = public)
     Nw = 0       % number of frequencies (total number of solutions = Nk*Nw) 
     cp           % [Nk x Nw] phase velocities in m/s
     ce           % [Nk x Nw] or [Nk x Nw x Nudof] energy velocities in m/s. If Lamb and SH waves decouple, only the axial component of ce is computed. Otherwise, all components are computed.
+    atConst      % indicates whether the data is at constant "k" or "w" or "none".
 end % properties
 
 properties (Dependent)
@@ -39,6 +40,13 @@ methods
         obj.Nw = size(w,2);
         if nargin > 3
             obj.Psi = Psi;
+        end
+        if iscolumn(k) || all(k == k(:,1), 'all')   % k was imposed, w was computed
+            obj.atConst = "k";
+        elseif isrow(w) || all(w == w(1,:), 'all')  % w was imposed, k was computed
+            obj.atConst = "w";
+        else
+            obj.atConst = "none"; 
         end
     end
     function k = get.k(obj)
