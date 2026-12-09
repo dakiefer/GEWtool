@@ -217,8 +217,9 @@ methods
         zItfList = zItfList - zItfList(1); % zero coordinate at center
         mats = cell(1,length(lays)); % allocate
         for i = 1:length(lays), mats{i} = lays{i}.mat; end % extract materials 
-        gew = Plate(mats, zItfList, Ns);
-        gew.geom.symmetrized = true;
+        gew = Plate(mats, zItfList, Ns); 
+        gew.np = obj.np; % keep same normalization parameters
+        gew.geom.symmetrized = true; 
     end
 
     function F = displGrad(obj, dat)
