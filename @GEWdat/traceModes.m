@@ -42,5 +42,6 @@ if isa(dat,"GEWdatLeaky")
 else
     datTraced = GEWdat(dat.gew,kk,ww,Psi);
 end
+datTraced.atConst = dat.atConst; 
 
 end

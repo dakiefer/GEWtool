@@ -2,7 +2,7 @@ function datRet = sortAndCrop(dat)
 % sortAndCrop - Sort modes by increasing eigenvalue.
 % 
 % Usage: 
-% > datRet = sort(dat);
+% > datRet = sortAndCrop(dat);
 %
 % Arguments: 
 % - dat:   dispersion data object as returned by the solver functions
@@ -13,7 +13,7 @@ function datRet = sortAndCrop(dat)
 % 2026 - Daniel A. Kiefer, Institut Langevin, CNRS, France
 
 if ~isscalar(dat) % extract recursively for every waveguide problem in the vector "dat"
-    fun = @(datObj) compress(datObj);
+    fun = @(datObj) sortAndCrop(datObj);
     datRet = arrayfun(fun,dat,'UniformOutput',true); % apply to every object in the array "dat"
     return;
 end
@@ -52,7 +52,7 @@ elseif dat.atConst == "w" % sort wavenumbers
     indw = true(size(w)); % keep all
     k = k(indk,indw); % crop trailing NaN entries
 else
-    warning('GEWtool:compress','I do not know how to sort this data. Not doing anything.')
+    warning('GEWtool:sortAndCrop','I do not know how to sort this data. Not doing anything.')
     datRet = dat;
     return;
 end
