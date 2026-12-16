@@ -43,7 +43,8 @@ classdef LayerPlate < Layer
             rem = setdiff(1:3, dof); % remaining degrees of freedom 
             c1test = obj.mat.c(dof,dof,rem,dof); 
             c2test = obj.mat.c(dof,rem,dof,dof);
-            decoupl = all(c1test(:) == 0) & all(c2test(:) == 0);
+            tol = 1e4*eps*norm(obj.mat.c(:)); % absorbs round-off, e.g., due to rotations
+            decoupl = all(abs(c1test(:)) <= tol) & all(abs(c2test(:)) <= tol);
         end
 
         %% overload operators: 

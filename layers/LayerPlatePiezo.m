@@ -79,7 +79,7 @@ classdef LayerPlatePiezo < LayerPlate
             end
             rem = setdiff(1:3, dof); % remaining degrees of freedom 
             etest = obj.mat.e(dof,rem,dof);
-            decoupl = all(etest(:) == 0);
+            decoupl = all(abs(etest(:)) <= 1e4*eps*norm(obj.mat.e(:))); % tolerance absorbs round-off
         end
         
     end % methods

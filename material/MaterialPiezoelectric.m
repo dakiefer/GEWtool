@@ -94,38 +94,26 @@ methods
 
     function obj = transformBasis(obj, Q)
         % TRANSFORMBASIS - Change of basis "Q" applied to all tensor quantities.
-        % Symmetries are conserved and numerical errors are removed by rounding
-        % to 12 digits with respect to the Frobenius norm.
+        % The index symmetries of the tensors are conserved. The result is not
+        % rounded (see Material.transformBasis).
         %
         % Arguments:
         % - obj: Material object.
         % - Q:   Orthogonal matrix discribing the transformation, e.g., a rotation.
-        c0 = norm(obj.c(:)); % normalization constant
-        cRot = transformBasis(obj.c/c0, Q);
-        cRot = round( cRot, floor(-log10(eps))-3 )*c0; % 12 digits accuracy + upscaling
         e0 = norm(obj.e(:));
-        eRot = transformBasis(obj.e/e0, Q);
-        eRot = round( eRot, floor(-log10(eps))-3 )*e0; % 12 digits accuracy + upscaling
         epsilon0 = norm(obj.epsilon(:));
-        epsilonRot = transformBasis(obj.epsilon/epsilon0, Q); % permittivity
-        epsilonRot = round (epsilonRot, floor(-log10(eps))-3 )*epsilon0; 
-        if obj.isSymmetric
-            cRot = (cRot + permute(cRot, [3 4 1 2]))/2; % avoid assymetry due to rotation
-        end
-        if obj.isSymmetric([2 1 3 4])
-            cRot = (cRot + permute(cRot, [2 1 3 4]))/2; % avoid assymetry due to rotation
-        end
-        if obj.isSymmetric([1 2 4 3])
-            cRot = (cRot + permute(cRot, [1 2 4 3]))/2; % avoid assymetry due to rotation
-        end
-        if all( abs( obj.e - permute(obj.e,[1 3 2]) ) <= 1e4*eps*e0, 'all')
+        eSym = all( abs( obj.e - permute(obj.e,[1 3 2]) ) <= 1e4*eps*e0, 'all');
+        epsilonSym = all( abs( obj.epsilon - obj.epsilon.' ) <= 1e4*eps*epsilon0, 'all');
+        obj = transformBasis@Material(obj, Q); % stiffness tensor c
+        eRot = transformBasis(obj.e, Q);
+        epsilonRot = transformBasis(obj.epsilon, Q); % permittivity
+        if eSym
             eRot = (eRot + permute(eRot, [1 3 2]))/2; % avoid assymetry due to rotation
         end
-        if all( abs( obj.epsilon - obj.epsilon.' ) <= 1e4*eps*epsilon0, 'all')
+        if epsilonSym
             epsilonRot = (epsilonRot + epsilonRot.')/2; % avoid assymetry due to rotation
         end
-        obj.c = cRot;
-        obj.e = eRot; 
+        obj.e = eRot;
         obj.epsilon = epsilonRot;
     end
     
@@ -135,7 +123,8 @@ methods
         % Arguments:
         % - obj:   Material object.
         % - ax:    axis as a scalar integer 1 = x, 2 = y, or 3 = z. (Default: 3)
-        % - tol:   tolerance for finite precision test. (Default: 1e4*eps)
+        % - tol:   relative tolerance w.r.t. the Frobenius norm of each tensor
+        %          (see Material.isClose). (Default: 1e4*eps)
         if nargin < 3
             tol = 1e4*eps;
         end
@@ -143,11 +132,9 @@ methods
             ax = 3; % default is z-axis
         end
         matR = obj.reflect(ax);
-        matOrig = obj.transformBasis(eye(3)); % same rounding as in matR
-        csym = all((matOrig.c - matR.c)/norm(matOrig.c(:)) <= tol, 'all'); % all zero -> true
-        psym = all((matOrig.epsilon - matR.epsilon)/norm(matOrig.epsilon(:)) <= tol, 'all'); % permittivity: all zero -> true
-        esym = all((matOrig.e - matR.e)/norm(matOrig.e(:)) <= tol, 'all'); % all zero -> true
-        sym = csym & psym & esym;
+        sym = Material.isClose(obj.c, matR.c, tol) && ...
+              Material.isClose(obj.epsilon, matR.epsilon, tol) && ... % permittivity
+              Material.isClose(obj.e, matR.e, tol); % true if e = 0 (no coupling)
     end
 
     function dis = isDissipative(obj)
@@ -266,13 +253,15 @@ methods
     %% overload operators: 
     function ret = eq(a, b)
         % eq - Test if the material parameters of "a" and "b" are the same up to numerics.
-        % Usage: 
+        % Each quantity is compared with a relative tolerance of 1e4*eps (see
+        % Material.isClose).
+        % Usage:
         % isEq = eq(a, b);
         % isEq = a == b;
-        ret = ~any(a.c ~= b.c, 'all') && ...
-               a.rho == b.rho &&...
-              ~any(a.e ~= b.e, 'all') && ...
-              ~any(a.epsilon ~= b.epsilon, 'all');
+        ret = Material.isClose(a.c, b.c) && ...
+              Material.isClose(a.rho, b.rho) && ...
+              Material.isClose(a.e, b.e) && ...
+              Material.isClose(a.epsilon, b.epsilon);
     end
 
 

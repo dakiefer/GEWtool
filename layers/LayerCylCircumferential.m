@@ -79,7 +79,8 @@ methods
         crpA = crp*A;
 
         % define dofs and continuous operator coefficients:
-        iszero = @(c) all( c(dof,rem) == 0, 'all' ) && all( c(rem,dof) == 0, 'all' );
+        % relative tolerance absorbs round-off, e.g., due to rotations:
+        iszero = @(c) all( abs(c(dof,rem)) <= 1e4*eps*norm(c(:)), 'all' ) && all( abs(c(rem,dof)) <= 1e4*eps*norm(c(:)), 'all' );
         decoupl = iszero(cpp) && iszero(cpr) && iszero(crp) && iszero(crr)...
             && iszero(cppA + Acpp) && iszero(Acpr) && iszero(AcppA) && iszero(crpA);
     end

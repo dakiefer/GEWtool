@@ -137,8 +137,11 @@ methods
         ct2 = cs(3);
     end
     function AU = get.AU(obj) 
+        C = obj.C;
+        Cnz = C(abs(C) > 1e4*eps*norm(C(:))); % numerically nonzero entries
+        nUnique = size(uniquetol([real(Cnz(:)) imag(Cnz(:))], 1e4*eps, 'ByRows', true), 1);
         if obj.symmetry == "isotropic" || ...
-                (obj.symmetry == "cubic" && length(unique(obj.C(obj.C ~= 0))) == 3) % ensures principal axis
+                (obj.symmetry == "cubic" && nUnique == 3) % ensures principal axis
             A = 2*obj.C(4,4)/(obj.C(1,1)-obj.C(1,2)); % Zener anisotropy index
             AU = 6/5*(sqrt(A) - 1/sqrt(A))^2;
         else
@@ -210,23 +213,20 @@ methods
 
     function obj = transformBasis(obj, Q)
         % TRANSFORMBASIS - Change of basis "Q" applied to stiffness tensor.
-        % Symmetries are conserved and numerical errors are removed by rounding
-        % to 12 digits with respect to the Frobenius norm.
+        % The index symmetries of the stiffness tensor are conserved exactly.
+        % The result is not rounded: entries that vanish in exact arithmetic may
+        % be of the order of eps*norm(c(:)) after the transformation. Comparisons,
+        % e.g., eq() or the decoupling tests, therefore use a relative tolerance.
         %
         % Arguments:
         % - obj: Material object.
         % - Q:   Orthogonal matrix discribing the transformation, e.g., a rotation.
-        cn = norm(obj.c(:)); % normalization constant
-        crot = transformBasis(obj.c/cn, Q);
-        crot = round( crot, floor(-log10(eps))-3 )*cn; % 12 digits accuracy + upscaling
-        if obj.isSymmetric
-            crot = (crot + permute(crot, [3 4 1 2]))/2; % avoid assymetry due to rotation
-        end
-        if obj.isSymmetric([2 1 3 4])
-            crot = (crot + permute(crot, [2 1 3 4]))/2; % avoid assymetry due to rotation
-        end
-        if obj.isSymmetric([1 2 4 3])
-            crot = (crot + permute(crot, [1 2 4 3]))/2; % avoid assymetry due to rotation
+        majorSym = obj.isSymmetric;
+        minorSym1 = obj.isSymmetric([2 1 3 4]);
+        minorSym2 = obj.isSymmetric([1 2 4 3]);
+        crot = transformBasis(obj.c, Q);
+        if majorSym && minorSym1 && minorSym2
+            crot = voigt2tensor(tensor2voigt(crot)); % makes all symmetries exact
         end
         obj.c = crot;
     end
@@ -237,7 +237,8 @@ methods
         % Arguments:
         % - obj:   Material object.
         % - ax:    axis as a scalar integer 1 = x, 2 = y, or 3 = z. (Default: 3)
-        % - tol:   tolerance for finite precision test. (Default: 1e4*eps)
+        % - tol:   relative tolerance w.r.t. the Frobenius norm (see isClose).
+        %          (Default: 1e4*eps)
         if nargin < 3
             tol = 1e4*eps;
         end
@@ -245,8 +246,7 @@ methods
             ax = 3; % default is z-axis
         end
         matR = obj.reflect(ax);
-        matOrig = obj.transformBasis(eye(3)); % same rounding as in matR
-        sym = all((matOrig.c - matR.c)/matOrig.c(1,1,1,1) <= tol, 'all'); % all zero -> true
+        sym = Material.isClose(obj.c, matR.c, tol);
     end
 
     function decoupl = decouplesSA(obj)
@@ -302,13 +302,15 @@ methods
     %% overload operators: 
     function ret = eq(a, b)
         % eq - Test if stiffness c and density rho are the same for materials a and b.
-        % Usage: 
+        % The comparison uses a relative tolerance of 1e4*eps with respect to the
+        % Frobenius norm, e.g., to absorb the round-off errors of rotations.
+        % Usage:
         % isEq = eq(a, b);
         % isEq = a == b;
         if ~isa(b, class(a))
             ret = false; return;
         end
-        ret = ~any(a.c ~= b.c, 'all') && a.rho == b.rho;
+        ret = Material.isClose(a.c, b.c) && Material.isClose(a.rho, b.rho);
     end
     function ret = ne(a, b)
         ret = ~eq(a, b);
@@ -318,6 +320,22 @@ methods
         % Alias to plotSlownessCurve(varargin{:});
         plotSlownessCurve(varargin{:});
     end
-    
+
 end % methods
+
+methods (Static)
+    function ret = isClose(a, b, tol)
+        % isClose - Test if the arrays a and b are equal up to a relative tolerance.
+        % True if norm(a(:) - b(:)) <= tol*max(norm(a(:)), norm(b(:))).
+        %
+        % Usage:
+        % ret = Material.isClose(a, b);       % tol = 1e4*eps
+        % ret = Material.isClose(a, b, tol);
+        if nargin < 3
+            tol = 1e4*eps;
+        end
+        ret = isequal(size(a), size(b)) && ...
+            norm(a(:) - b(:)) <= tol*max(norm(a(:)), norm(b(:)));
+    end
+end % methods (Static)
 end % class

@@ -129,7 +129,8 @@ classdef LayerCylindrical < Layer
             crpA = crp*(A + 1i*n*I);
 
             % define dofs and continuous operator coefficients:
-            iszero = @(cc) all( cc(dof,rem) == 0,'all' ) && all( cc(rem,dof) == 0,'all' );
+            % relative tolerance absorbs round-off, e.g., due to rotations:
+            iszero = @(cc) all( abs(cc(dof,rem)) <= 1e4*eps*norm(cc(:)),'all' ) && all( abs(cc(rem,dof)) <= 1e4*eps*norm(cc(:)),'all' );
             decoupl = iszero(cxx) && iszero(cxr) && iszero(cxpA + Acpx) && iszero(Acpr) ...
                 && iszero(AcppA) && iszero(crx) && iszero(crr) && iszero(crpA);
         end

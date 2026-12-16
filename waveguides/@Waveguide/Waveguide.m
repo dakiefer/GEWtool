@@ -174,9 +174,10 @@ methods
         if obj.geom.Nudof ~= 2, lin = false; return; end % TODO Only Lamb waves for now
         if obj.geom.nLay > 1, lin = false; warning('Not implemented for multilayers.'); return; end  % TODO implement for multiple layers
         dofx = obj.geom.gdofRedX; dofz = obj.geom.gdofRedZ;
-        L2test = all(obj.op.L2(dofz,dofx) == 0, 'all');
-        L1test = all(obj.op.L1(dofx,dofx) == 0, 'all') & all(obj.op.L1(dofz,dofz) == 0, 'all');
-        L0test = all(obj.op.L0(dofx,dofz) == 0, 'all');
+        iszero = @(block, L) all(abs(block) <= 1e4*eps*norm(L(:)), 'all'); % relative tolerance absorbs round-off
+        L2test = iszero(obj.op.L2(dofz,dofx), obj.op.L2);
+        L1test = iszero(obj.op.L1(dofx,dofx), obj.op.L1) & iszero(obj.op.L1(dofz,dofz), obj.op.L1);
+        L0test = iszero(obj.op.L0(dofx,dofz), obj.op.L0);
         lin = L2test & L1test & L0test;
     end
     
