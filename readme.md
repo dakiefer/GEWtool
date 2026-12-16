@@ -78,12 +78,15 @@ title('laser-ultrasonic excitability in dB')
 
 ## Installation 
 
-Add `GEWtool` and the relevant subfolders to the Matlab path and save it for future sessions. To achieve this:
+Add `GEWtool` and the relevant subfolders to the Matlab path:
 
 1. change to the `GEWtool` folder (e.g., by navigating or using `cd`)
 2. execute `install`
+3. done!
 
-Enjoy!
+This puts GEWtool on the path of the current session only; the saved path is not modified. To make GEWtool available in every future session, execute `install('startup')`. It adds GEWtool to your `startup.m`. You can call `install` at any time, it replaces any other GEWtool copy on the path with the current one.
+
+**Updating from an earlier installation:** earlier versions of `install` saved the path permanently. To clean your saved path: in the Matlab GUI go to Home → Set Path, remove all entries containing "GEWtool" and save. To install the new version proceed as indicated above.
 
 ## Getting started
 

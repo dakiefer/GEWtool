@@ -11,15 +11,7 @@ pp = path; % save current path
 restoredefaultpath; 
 
 installdir = fileparts(fileparts(which('test_path')));
-addpath(fullfile(installdir, 'dependencies'));
-addpath(fullfile(installdir, 'examples'));
-addpath(fullfile(installdir, 'layers'));
-addpath(fullfile(installdir, 'material'));
-addpath(fullfile(installdir, 'material/database'));
-addpath(fullfile(installdir, 'solvers'));
-addpath(fullfile(installdir, 'utilities'));
-addpath(fullfile(installdir, 'waveguides'));
-addpath(installdir);
+run(fullfile(installdir,'install.m'));
 
 % common variables:
 h = 1e-3;

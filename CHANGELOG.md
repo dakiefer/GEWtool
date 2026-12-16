@@ -2,6 +2,11 @@
 
 Documents the changes to GEWtool.
 
+## Unreleased
+
+- CHANGE  `install.m` no longer calls `savepath`: it only sets the path for the current session and tells you to run `install('startup')` to add GEWtool to your `startup.m`. If you installed GEWtool before, the old entries remain in your saved path until you remove them (Home -> Set Path) or `savepath` is called.
+- FEATURE `install()` removes other GEWtool copies from the path and works from any current folder and on all platforms. `install('startup')` makes GEWtool permanent via your `startup.m`.
+
 ## 2.1.1 (2026-02-27)
 
 - FEATURE `Waveguide.cutoffFreq()` now supports mutliple waveguide problems (vector gew object)
