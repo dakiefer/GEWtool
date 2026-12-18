@@ -90,7 +90,7 @@ methods
             else
                 Ncommon = min(obj.Nudof(e-1:e)); % number of common degrees of freedom at interface
                 gdofBCLast = gdofOfLay{e-1}(obj.ldofBC{e-1}); % global dofs at boundary of last layer
-                gdofCommon = gdofBCLast(end-Ncommon+1:end,2).'; % dofs of previous layer at interface
+                gdofCommon = gdofBCLast(1:Ncommon,2).'; % dofs of previous layer at interface (displacements first, potential last)
                 gdofLastLay = gdofOfLay{e-1}(end);
                 Nnew = obj.Nudof(e)*obj.N(e)-Ncommon; % subtract common number of dofs with previous layer
                 gdofNew = gdofLastLay + (1:Nnew); 
