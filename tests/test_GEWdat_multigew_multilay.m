@@ -58,7 +58,7 @@ funcList = {
             };  
 
 % extra wurscht für: 
-warning('Implement tests for crossPowerFlux(), normalizeComplex(), normalizeReal()!')
+warning('Implement tests for crossPowerFlux(), normalizeComplex()!')
 
 %% two problems - same result
 err = abs(dat(1).w - dat(2).w)/w0; 
@@ -109,6 +109,38 @@ for j = 1:length(gew)
     assert(result(j).Nw == length(indw))
     validateattributes(result(j).Psi, {'numeric'}, {'size', [length(indk), length(indw), size(dat(j).Psi,3)]})
 end
+
+%% normalizeReal()
+% scalar input: every mode carries unit power flux afterwards
+datN = normalizeReal(dat(i));
+assert(isequal(datN.k, dat(i).k) && isequal(datN.w, dat(i).w), 'k and w should be unchanged.');
+P = powerFluxMag(datN);
+assert(max(abs(P(:) - 1)) < 1e-10, 'Modes should have unit power flux.');
+% vector input:
+datN = normalizeReal(dat);
+for j = 1:length(gew)
+    P = powerFluxMag(datN(j));
+    assert(max(abs(P(:) - 1)) < 1e-10, 'Modes should have unit power flux.');
+end
+% at constant frequency, just above the S1 ZGV point: one mode is a backward wave
+zgv = computeZGV(gew(i), dat(i));
+datK = computeK(gew(i), zgv.w(1)*1.001, 16); % 10 propagating (±k) and 6 complex modes
+isReal = abs(imag(datK.k)) < 1e-10*abs(datK.k); % propagating modes
+lastwarn('');
+datKN = normalizeReal(datK); % also contains complex modes
+[~, id] = lastwarn;
+assert(strcmp(id, 'GEWTOOL:normalizeReal:complex'), 'Complex modes should give a warning.');
+Px = real(powerFluxAxial(datK));   % Lamb waves: no transverse power flux
+PxN = real(powerFluxAxial(datKN));
+assert(any(Px(isReal & real(datK.k) > 0) < 0), 'Test setup: there should be a backward wave.');
+assert(max(abs(abs(PxN(isReal)) - 1)) < 1e-8, 'Real modes should have unit power flux.');
+assert(isequal(sign(PxN(isReal)), sign(Px(isReal))), 'The sign of the power flux should be kept.');
+% only the real modes: no warning
+datR = extractModes(datK, find(isReal));
+lastwarn('');
+normalizeReal(datR);
+[~, id] = lastwarn;
+assert(isempty(id), 'Real modes should not give a warning.');
 
 
 %% 
