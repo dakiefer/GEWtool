@@ -35,8 +35,8 @@ if isa(lays{1}, 'LayerPlatePiezo') % at the bottom
     L1(nBotPhi,nBotPhi) = L1(nBotPhi,nBotPhi) - 1i*lays{1}.mat.eps0/np.eps0;
 end
 if isa(lays{end}, 'LayerPlatePiezo') % at the top
-    if ~isdiag(lays{l}.PP), error('TODO: only implemented for GLL Lagrange elements.'); end
     l = length(lays);
+    if ~isdiag(lays{l}.PP), error('TODO: only implemented for GLL Lagrange elements.'); end
     dof = obj.geom.gdofBC{l}; % boundary dofs of the last layer
     nTopPhi = dof(length(udof)+1, 2); % dof of electric potential at top of this layer
     L1(nTopPhi,nTopPhi) = L1(nTopPhi,nTopPhi) - 1i*lays{l}.mat.eps0/np.eps0;

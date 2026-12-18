@@ -119,7 +119,7 @@ For more  information on the waveguide problem and the numerical methods, refer 
 
 ## Dependencies
 
-GEWtool depends on the functions `barylag`, `collocD` , `lglnodes` and `lgwt` created by Greg von Winckel. They are bundled together with their license files in the `resourcesAndDeps` directory. You may also find them on
+GEWtool depends on the functions `barylag`, `collocD` , `lglnodes` and `lgwt` created by Greg von Winckel. They are bundled together with their license files in the `dependencies` directory. You may also find them on
 
 > Greg von Winckel, MATLAB Central File Exchange, [https://fr.mathworks.com/matlabcentral/profile/authors/869721](https://fr.mathworks.com/matlabcentral/profile/authors/869721).
 

@@ -232,14 +232,14 @@ methods
         %          ↑ leading     ↑ new       ↑ G-dimension
         G = permute(G, dimsG); 
 
-        eps = shiftdim( obj.epsilon(udof,udof), -(length(dimsF)-3))/np.eps0; % norm. stiffness: shift to correct dimension
+        epsilon = shiftdim( obj.epsilon(udof,udof), -(length(dimsF)-3))/np.eps0; % norm. stiffness: shift to correct dimension
         e   = shiftdim( obj.e(udof,udof,udof), -(length(dimsF)-3))/np.e0; % norm. piezo-stress: shift to SAME dimension
 
         % contractions:
         lastF   = length(dimsF); 
         beforeF = length(dimsF)-1;
         lastG   = length(dimsG);
-        D = sum(sum( e.*F , lastF), beforeF) -  sum( eps.*G , lastG);
+        D = sum(sum( e.*F , lastF), beforeF) -  sum( epsilon.*G , lastG);
     end
 
     % maye the following should also be specialized for piezoelectric media: 
