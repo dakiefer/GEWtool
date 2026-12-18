@@ -40,15 +40,16 @@ if nargin < 3
     indw = any(sel,1);
     indk = any(sel,2);
     % overwrite with NaN, only necessary if the below cropping is not
-    % sufficient:
+    % sufficient, atConst="none" should run both if cases:
     if dat.atConst ~= "k" % at constant w or none
         if isreal(dat.k)
             dat.k(~sel) = nan; 
         else 
             dat.k(~sel) = nan + 1i*nan; 
         end
-    elseif dat.atConst ~= "w" % at constant k or none
-        dat.w(~sel) = nan; 
+    end
+    if dat.atConst ~= "w" % at constant k or none
+        dat.w(~sel) = nan;
     end
 end
 
