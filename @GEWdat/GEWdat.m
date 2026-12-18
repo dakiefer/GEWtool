@@ -29,7 +29,9 @@ methods
         % - gew:   object of class 'Waveguide'
         % - k:     [Nk x Nw] or [Nk x 1] wavenumbers in rad/m
         % - w:     [Nk x Nw] or [1 x Nw] angular frequencies in rad/s
-        % - Psi:   [Nk x Nw x NgdofFree] eigenvectors 
+        % - Psi:   [Nk x Nw x NgdofFree] eigenvectors. For a list of solutions
+        %          (Nw = 1, e.g., ZGV points), [Nk x NgdofFree] is also accepted
+        %          and stored as [Nk x 1 x NgdofFree].
         if ~isa(gew,'Waveguide')
             error('GEWtool:GEWdat', 'The first argument needs to be an object of type Waveguide are a subclass thereof.'); 
         end
@@ -39,6 +41,9 @@ methods
         obj.w = w; 
         obj.Nw = size(w,2);
         if nargin > 3
+            if ismatrix(Psi) && obj.Nw == 1 && size(Psi,1) == obj.Nk % list of solutions
+                Psi = reshape(Psi, obj.Nk, 1, []); % [Nk x 1 x NgdofFree]
+            end
             obj.Psi = Psi;
         end
         if ~isempty(k) & ( iscolumn(k) || all(k == k(:,1), 'all') )  % k was imposed, w was computed
