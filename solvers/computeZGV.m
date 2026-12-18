@@ -100,10 +100,12 @@ for i=1:numel(w0)
 end
 if strcmp(warn.state, 'on'), warning('on', 'MATLAB:nearlySingularMatrix'); end
 
-if nargin == 2 % remove nan entries when initial guess vector was not provided manually
-    ind = ~isnan(wzgv) & ~isnan(kzgv); 
-    wzgv = wzgv(ind); kzgv = kzgv(ind);
-    [wzgv, ind] = sort(wzgv); 
+% Remove nan entries when initial guesses were not provided manually. Otherwise, keep
+% them such that the i-th result corresponds to the i-th initial guess.
+if datProvided
+    ind = ~isnan(wzgv) & ~isnan(kzgv);
+    wzgv = wzgv(ind); kzgv = kzgv(ind); uzgv = uzgv(ind,:);
+    [wzgv, ind] = sort(wzgv);
     kzgv = kzgv(ind);   % sort in frequency
     uzgv = uzgv(ind,:); % sort in frequency
 end

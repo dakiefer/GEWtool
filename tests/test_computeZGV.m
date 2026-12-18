@@ -51,3 +51,23 @@ assert(zgv.atConst == "none", 'computeZGV(gew, w0, k0): atConst should be "none"
 gewSA = plate.LambSA;
 zgvSA = computeZGV(gewSA, computeW(gewSA, k, 3), opts);
 assert(all([zgvSA.atConst] == "none"), 'computeZGV(gewSA, datSA, opts): atConst should be "none".');
+
+%% duplicate ZGV points: eigenvectors must belong to the returned (k, w)
+% Repeat the first mode that has a ZGV point, so that one initial guess converges
+% to an already found ZGV point and is discarded (NaN) before the others.
+cg = groupVelAxial(dat);
+[~, cols] = find(diff(sign(real(cg)), 1, 1)); % modes with a sign change of cg
+cols = unique(cols, 'stable');
+cols = [cols(1); cols(1); cols(2)];
+datDup = GEWdat(gew, dat.k(:,cols), dat.w(:,cols), dat.Psi(:,cols,:));
+op = gew.op;
+for zgv = [computeZGV(gew, datDup), computeZGV(gew, datDup, opts)]
+    assert(numel(zgv.k) == 2, 'Expected two distinct ZGV points.');
+    assert(size(zgv.Psi, 1) == numel(zgv.k), 'Number of eigenvectors and ZGV points differ.');
+    for i = 1:numel(zgv.k)
+        kn = zgv.k(i)*gew.np.h0; wn = zgv.w(i)*gew.np.h0/gew.np.fh0; % normalized
+        u = reshape(zgv.Psi(i,:,:), [], 1); % eigenvector of the i-th ZGV point
+        res = norm(((1i*kn)^2*op.L2 + 1i*kn*op.L1 + op.L0 + wn^2*op.M)*u)/norm(u);
+        assert(res < 1e-8, 'Eigenvector does not belong to the ZGV point.');
+    end
+end
