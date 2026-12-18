@@ -112,5 +112,6 @@ if strcmp(warnStat.state, 'on'), warning('on', 'MATLAB:nearlySingularMatrix'); e
 k = k/gew.np.h0; 
 w = w*gew.np.fh0/gew.np.h0;
 dat = GEWdat(gew, k, w, u);
+dat.atConst = "none"; % neither k nor w were imposed
 
 end

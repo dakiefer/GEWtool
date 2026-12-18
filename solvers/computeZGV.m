@@ -29,24 +29,21 @@ function datZGV = computeZGV(gew, varargin)
 %
 % 2022-2024 - Daniel A. Kiefer, Institut Langevin, ESPCI Paris, France
 
-if nargin == 2 || (nargin == 3 && isstruct(varargin{1})) % dispersion data provided instead of initial guess
+datProvided = nargin >= 2 && isa(varargin{1}, 'GEWdat');
+if datProvided && nargin <= 3 % dispersion data provided instead of initial guess
     dat = varargin{1};
-    if ~isscalar(gew) % compute recursively for every waveguide problem 
+    if ~isscalar(gew) % compute recursively for every waveguide problem
         compute = @(gewObj,datObj) computeZGV(gewObj, datObj, varargin{2:end}); % function to apply
         datZGV = arrayfun(compute,gew,dat); % apply to every object in the array "dat"
-        return; 
+        return;
     end
-    if isfield(dat, 'cg')
-        cg = dat.cg;
-    else
-        cg = groupVelAxial(dat);
-    end
+    cg = groupVelAxial(dat);
     sigChange = diff(sign(real(cg)),1,1); % detect where the sign changes
     sigChange = [zeros(1,size(sigChange,2)); sigChange]; % correct size to match cg | w | k
     w0 = dat.w(find(sigChange));
     k0 = dat.k(find(sigChange));
     if nargin == 3, opts = varargin{2}; else, opts = []; end
-elseif nargin == 3 && ~isstruct(varargin{1}) || nargin == 4 % initial guess (w0, k0) has been provided
+elseif ~datProvided && (nargin == 3 || nargin == 4) % initial guess (w0, k0) has been provided
     if ~isscalar(gew) % compute recursively for every waveguide problem 
         compute = @(gewObj) computeZGV(gewObj, varargin{:}); % function to apply
         datZGV = arrayfun(compute,gew); % apply to every object in the array "gew"
@@ -115,5 +112,6 @@ end
 k = kzgv/gew.np.h0; 
 w = wzgv*gew.np.fh0/gew.np.h0; 
 datZGV = GEWdat(gew,k,w,uzgv);
+datZGV.atConst = "none"; % neither k nor w were imposed
 
 end

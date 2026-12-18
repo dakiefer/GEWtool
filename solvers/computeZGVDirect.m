@@ -41,5 +41,6 @@ if ~isfield(opts,'membtol'),   opts.membtol=1e-4;    end % tolerance for ZGV-con
 kk = k/gew.np.h0; 
 ww = w*gew.np.fh0/gew.np.h0;
 dat = GEWdat(gew,kk,ww);
+dat.atConst = "none"; % neither k nor w were imposed
 
 end

@@ -34,6 +34,7 @@ if exist('show', 'var') && show
 end
 assert(nZGV == 3, 'Missed ZGV points.');
 assert(timing < 4, 'Slow calculation (previously 2 s).');
+assert(zgv.atConst == "none", 'atConst should be "none" (neither k nor w were imposed).');
 
 %% anti-symmetric Lamb waves
 gew = plate.LambA; % assembles matrices for the specified waves
