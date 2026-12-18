@@ -57,9 +57,6 @@ funcList = {
             @velocity,                  false,      2,      {};
             };  
 
-% extra wurscht für: 
-warning('Implement tests for crossPowerFlux(), normalizeComplex()!')
-
 %% two problems - same result
 err = abs(dat(1).w - dat(2).w)/w0; 
 if exist('show','var') && show  
@@ -141,6 +138,81 @@ lastwarn('');
 normalizeReal(datR);
 [~, id] = lastwarn;
 assert(isempty(id), 'Real modes should not give a warning.');
+
+%% normalizeComplex()
+% at constant frequency, just above the S1 ZGV point: propagating modes (one is a
+% backward wave) and complex modes with their conjugate partners
+zgv = computeZGV(gew(i), dat(i));
+datK = computeK(gew(i), zgv.w(1)*1.001, 14); % 10 propagating (±k) and a quartet of complex modes
+kK = datK.k;
+isReal = abs(imag(kK)) < 1e-10*abs(kK);
+isPartner = abs(kK - conj(kK.')) < 1e-8*abs(kK); % isPartner(m,n): km = conj(kn)
+lastwarn('');
+datKN = normalizeComplex(datK);
+[~, id] = lastwarn;
+assert(isempty(id), 'All partners are present: there should be no warning.');
+assert(isequal(datKN.k, datK.k) && isequal(datKN.w, datK.w), 'k and w should be unchanged.');
+P = zeros(numel(kK)); % cross power flux of all pairs (m, n)
+for n = 1:numel(kK)
+    P(:,n) = crossPowerFlux(datKN, n*ones(size(kK)));
+end
+assert(max(abs(abs(P(isPartner)) - 1)) < 1e-8, 'Partner modes should have unit cross power flux.');
+assert(max(abs(P(~isPartner))) < 1e-8, 'Modes should be orthogonal to all but their partner.');
+% propagating modes: same as normalizeReal, including the sign of the power flux
+Px = real(powerFluxAxial(datK));
+PxN = real(powerFluxAxial(datKN));
+assert(max(abs(abs(PxN(isReal)) - 1)) < 1e-8, 'Real modes should have unit power flux.');
+assert(isequal(sign(PxN(isReal)), sign(Px(isReal))), 'The sign of the power flux should be kept.');
+% missing partner of a complex mode: warning, mode stays unchanged
+datK11 = computeK(gew(i), zgv.w(1)*1.001, 11); % the 11th mode is complex without partner
+lastwarn('');
+datK11N = normalizeComplex(datK11);
+[~, id] = lastwarn;
+assert(strcmp(id, 'GEWTOOL:normalizeComplex:noPartner'), 'A missing partner should give a warning.');
+assert(isequal(datK11N.Psi(11,:,:), datK11.Psi(11,:,:)), 'A mode without partner should stay unchanged.');
+% at constant wavenumber (lossless): same result as normalizeReal
+datN = normalizeComplex(dat(i));
+datR = normalizeReal(dat(i));
+assert(max(abs(datN.Psi(:) - datR.Psi(:))) < 1e-10*max(abs(datR.Psi(:))), ...
+    'At constant wavenumber, normalizeComplex should equal normalizeReal.');
+
+%% normalizeComplex(): piezoelectric plate with electric power flux
+matP = MaterialPiezoelectric('aluminum_nitrate');
+gewP = Plate(matP, 1e-3, 10).Lamb;
+gewP = gewP.fixGdof(gewP.geom.gdofBC{1}(3,:)); % electrically closed (potential is the 3rd unknown)
+datP = computeK(gewP, 2*pi*3e6, 12);
+datPN = normalizeComplex(datP);
+kP = datP.k;
+isRealP = abs(imag(kP)) < 1e-10*abs(kP);
+PxN = real(powerFluxAxial(datPN)); % includes the electric power flux
+assert(max(abs(abs(PxN(isRealP)) - 1)) < 1e-8, 'Real piezoelectric modes should have unit power flux.');
+
+%% crossPowerFlux(): partners, missing partners and orthogonality (piezoelectric)
+matP = MaterialPiezoelectric('aluminum_nitrate');
+gewP = Plate(matP, 1e-3, 10).fullyCoupled;
+gewP = gewP.fixGdof(gewP.geom.gdofBC{1}(4,:)); % electrically closed (potential is the 4th unknown)
+w1 = 2*pi*3e6;
+datP = computeK(gewP, w1, 18); % complete pairs and quartets of complex modes
+kP = datP.k;
+[Pmn, partner, found] = crossPowerFlux(datP);
+assert(isequal(size(Pmn), size(kP)) && isequal(size(partner), size(kP)), 'Outputs should have the size of dat.k.');
+assert(all(found), 'All partners should be found.');
+assert(max(abs(kP(partner) - conj(kP))) < 1e-10*max(abs(kP)), 'Partners should have conjugate wavenumbers.');
+isRealP = abs(imag(kP)) < 1e-10*abs(kP);
+Px = powerFluxAxial(datP); % includes the electric power flux
+assert(max(abs(Pmn(isRealP) - Px(isRealP))) < 1e-10*max(abs(Px(isRealP))), 'Pmm should be the axial power flux.');
+% orthogonality of all pairs (m, n) at the same frequency (Auld):
+isPartner = abs(kP - conj(kP.')) < 1e-8*abs(kP);
+P = zeros(numel(kP));
+for n = 1:numel(kP)
+    P(:,n) = crossPowerFlux(datP, n*ones(size(kP)));
+end
+assert(max(abs(P(~isPartner))) < 1e-8*max(abs(P(isPartner))), 'Modes should be orthogonal to all but their partner.');
+% missing partner: found is false, Pmn and partner are NaN
+Np = find(~isRealP, 1); % first complex mode: its partner follows later
+datP1 = computeK(gewP, w1, Np);
+[Pmn1, partner1, found1] = crossPowerFlux(datP1);
+assert(~found1(end) && isnan(Pmn1(end)) && isnan(partner1(end)), 'A missing partner should be marked.');
 
 
 %% 

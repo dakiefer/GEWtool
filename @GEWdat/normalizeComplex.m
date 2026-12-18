@@ -1,51 +1,76 @@
-function dat = normalizeComplex(dat)
-% normalizeToPowerFlux Normalize the displacement eigenvectors to unit power flux
-% of the waves. Complex waves are normalized by the cross power flux with their
-% complex conjugate pair. 
+function datN = normalizeComplex(dat)
+% normalizeComplex - Normalize modes by their cross power flux.
 %
-% B. A. Auld, Acoustic Fields and Waves in Solids 2, 2nd ed., vol. 2, 2 vols. 
+% Scales the eigenvector of every mode m such that |Pmn| = 1, where n is the
+% "partner" mode of m with kn = conj(km) at the same frequency, and Pmn is
+% Auld's cross power flux through the cross-section (see crossPowerFlux, which
+% also includes the electric contribution of piezoelectric waveguides).
+% According to Auld's orthogonality relation, Pmn vanishes for all other pairs
+% of modes at the same frequency (lossless waveguides). For propagating modes
+% (real k) the partner is the mode itself and Pmm is the axial power flux, so
+% that these modes are normalized as in normalizeReal. Evanescent and
+% inhomogeneous modes (complex k) carry no power on their own and are
+% normalized with their partner instead.
+%
+% Each mode is scaled independently by the positive real factor 1/sqrt(|Pmn|).
+% The phase of the eigenvector and the sign (phase) of Pmn are kept: backward
+% waves (phase and group velocity opposite) have Pmm = -1, complex modes have
+% Pmn = exp(i*alpha) with some phase alpha.
+%
+% The partners can only be found among modes at the same frequency, i.e., for
+% data computed with computeK (dat.atConst == "w"). Make sure to compute enough
+% modes (nModes) such that the partner of every complex mode is included. If a
+% partner is missing, a warning is issued and that mode is left unchanged.
+% For other data (e.g., computeW), every mode is its own partner, and all modes
+% are normalized as in normalizeReal (crossPowerFlux warns if complex (k, w)
+% are found in that case).
+%
+% Note: The power flux of propagating modes vanishes at zero-group-velocity (ZGV)
+% points and at cutoff frequencies (k = 0), because P = cg*E in lossless
+% waveguides. The normalization factor then becomes very large or infinite.
+% This is physically consistent (e.g., the excitability diverges), but
+% numerically delicate. For piezoelectric plates with electrically open
+% surfaces, the electric field outside of the plate is not taken into account.
+%
+% Usage:
+% > datN = normalizeComplex(dat);
+%
+% Arguments:
+% - dat:    GEWdat object (or array of objects) that stores the computed modes.
+%
+% Return value:
+% - datN:   GEWdat object(s) with normalized eigenvectors. k and w are unchanged.
+%
+% Literature:
+% B. A. Auld, Acoustic Fields and Waves in Solids, 2nd ed., vol. 2.
 % Malabar: Krieger Publishing Company, 1990.
-
-warning('GEWTOOL:untested', 'Untested function.')
+%
+% See also: normalizeReal, crossPowerFlux, powerFluxAxial.
+%
+% 2022-2026 - Daniel A. Kiefer, Institut Langevin, CNRS, ESPCI Paris, France
 
 if ~isscalar(dat) % compute recursively for every waveguide problem in the vector "dat"
-    dat = arrayfun(@normalizeComplex,dat); % apply to every object in the array "dat"
+    datN = arrayfun(@normalizeComplex,dat); % apply to every object in the array "dat"
     return;
 end
 
-gew = dat.gew;
-if any(dat.w ~= dat.w(1,:), 'all') % orthogonality for constant frequency! 
-    error('GEWTOOL:normalizeComplex:nonconstfreq', 'Cross power flux must be computed for wavenumbers at constant frequency.');
+if isa(dat.gew,"CylinderCircumferential")
+    warning('Circumferential waves do not support this function yet. The results will be wrong.');
 end
 
-v = velocity(dat);
-T = stress(dat);
-
-for m = 1:size(dat.k, 1)
-    % search "sibling" mode indkn corresponding to indkm:
-    indm = sub2ind(size(dat.k), m*ones(1,size(dat.k,2)), 1:size(dat.k,2));
-    km = dat.k(indm);
-    [~, indn] = min(abs(dat.k - conj(km)), [], 1); % TODO: test if this works for multiple frequencies
-    indn = sub2ind(size(dat.k), indn, 1:size(dat.k,2));
-    % compute the power flux Pmn between these "sibling" modes (do not used
-    % crossPowerFlux(), as this would calculate Pmn for all m and n):
-    Imn = cell(1, gew.geom.nLay);
-    for l = 1:length(gew.lay)
-%         indkn = [indkn, (numel(dat.k)+1):numel(v{1})];
-        vLay = v{l}; vLay = reshape(vLay, numel(dat.k), gew.geom.N(l), gew.geom.Nudof(l));
-        TLay = T{l}; TLay = reshape(TLay, numel(dat.k), gew.geom.N(l), gew.geom.Nudof(l), gew.geom.Nudof(l));
-        vm = vLay(indm,:,:);
-        vn = vLay(indn,:,:);
-        txm = permute(TLay(indm,:,1,:), [1 2 4 3]); % traction ex.T = T'.ex of size [nF x nK x yi x tx]
-        txn = permute(TLay(indn,:,1,:), [1 2 4 3]); % traction ex.T = T'.ex of size [nF x nK x yi x tx]
-        Imn{l} = sum(-conj(vn).*txm - vm.*conj(txn), 3); % power flux density
-    end
-    Pmn = 1/4*GEWintegrate(gew, Imn, [], 2); % size: [nF]
-    % normalize mode ik:
-    for l = 1:length(gew.lay) 
-        um = dat.u{l}(m,:,:,:);
-        dat.u{l}(m,:,:,:) = um./sqrt(abs(Pmn.')); % should be real anyways. ignore sign.
-    end
+% cross power flux Pmn between every mode m and its partner n:
+[Pmn, ~, found] = crossPowerFlux(dat); % [Nk x Nw]
+if any(~found(:))
+    warning('GEWTOOL:normalizeComplex:noPartner', ...
+        ['For %d mode(s), the partner mode with conjugate wavenumber is missing. ' ...
+        'Compute more modes. I will proceed anyways and leave these modes unnormalized.'], ...
+        nnz(~found));
 end
+
+% scale by a positive real factor: keeps the phase of the eigenvector and of Pmn
+s = sqrt(abs(Pmn)); % [Nk x Nw]
+s(~found | isnan(dat.k)) = 1; % leave modes without partner and masked entries unchanged
+dat.Psi = dat.Psi./s; % Psi is [Nk x Nw x NgdofFree]
+datN = dat;
 
 end
