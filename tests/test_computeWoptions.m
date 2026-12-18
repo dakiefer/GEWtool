@@ -52,3 +52,9 @@ for a = 0:2^4-1
         disp('passed with options'); disp(opts);
     end
 end
+
+%% atConst is "k", also for a single wavenumber
+dat = computeW(gew, k, nModes);
+assert(dat.atConst == "k", 'atConst should be "k" (wavenumber was imposed).');
+dat1 = computeW(gew, k(5), nModes); % w is then a row [1 x nModes]
+assert(dat1.atConst == "k", 'atConst should be "k" for a single wavenumber.');

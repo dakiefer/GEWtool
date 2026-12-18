@@ -120,7 +120,8 @@ function dat = computeK(gews, w, nModes, opts)
         end
 
         k = kh/gew.np.h0;
-        dat(i) = GEWdat(gew,k,w,u); % save in an object of class 'GEWdat' 
+        dat(i) = GEWdat(gew,k,w,u); % save in an object of class 'GEWdat'
+        dat(i).atConst = "w"; % w was imposed (not detectable from k, w if Nw = 1)
     end
 end
 

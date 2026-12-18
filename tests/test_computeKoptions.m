@@ -53,3 +53,9 @@ for a = 0:2^4-1
         disp('passed with options'); disp(opts);
     end
 end
+
+%% atConst is "w", also for a single frequency
+dat = computeK(gew, w, nModes);
+assert(dat.atConst == "w", 'atConst should be "w" (frequency was imposed).');
+dat1 = computeK(gew, w(5), nModes); % k is then a column [nModes x 1]
+assert(dat1.atConst == "w", 'atConst should be "w" for a single frequency.');
