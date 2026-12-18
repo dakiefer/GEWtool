@@ -71,3 +71,18 @@ for zgv = [computeZGV(gew, datDup), computeZGV(gew, datDup, opts)]
         assert(res < 1e-8, 'Eigenvector does not belong to the ZGV point.');
     end
 end
+
+%% Two ZGV points are identical only if their k and w values are BOTH the same. 
+% Two decoupled problems: the plate (A) and a copy (B) with the wavenumber axis
+% stretched by a, i.e., B has a ZGV point at (a*k, w) for every ZGV point (k, w) of A.
+a = 2;
+gewAB = copy(gew); op = gew.op;
+gewAB.op = struct('M', blkdiag(op.M, op.M), 'L0', blkdiag(op.L0, op.L0), ...
+    'L1', blkdiag(op.L1, op.L1/a), 'L2', blkdiag(op.L2, op.L2/a^2));
+w0 = zgvRef.w(1)*1.01; k0 = zgvRef.k(1)*0.99; % perturbed initial guess
+zgv = computeZGV(gewAB, [w0; w0], [k0; a*k0]);
+assert(~any(isnan(zgv.k)), 'A distinct ZGV point at the same frequency was dropped.');
+assert(abs(zgv.k(2)/zgv.k(1) - a) < 1e-8, 'Expected ZGV points at k and a*k.');
+% a true duplicate is still dropped:
+zgv = computeZGV(gewAB, [w0; w0], [k0; k0]);
+assert(~isnan(zgv.k(1)) && isnan(zgv.k(2)), 'The duplicate ZGV point should be dropped.');

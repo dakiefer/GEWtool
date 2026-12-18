@@ -91,7 +91,8 @@ for i=1:numel(w0)
     else 
         [ki,wi,u,~] = ZGVNewtonComplex(L2, L1, L0, M, k0i, w0i, [], [], opts);
     end
-    notInList = isempty(find(abs(kzgv/ki-1) < 1e-10, 1)) && isempty(find(abs(wzgv/wi-1) < 1e-10, 1));
+    % duplicate: k and w both match those of the same, already found ZGV point
+    notInList = ~any(abs(kzgv/ki-1) < 1e-10 & abs(wzgv/wi-1) < 1e-10);
     if notInList % add to list of converged solutions
         kzgv(i) = ki;
         wzgv(i) = wi;
