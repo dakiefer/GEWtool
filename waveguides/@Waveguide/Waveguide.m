@@ -36,13 +36,14 @@ methods
         %          needs to support mats.rho (scalar) and mats.c (3x3x3x3) at least.
         % - rs:    coordinates of interfaces in meter [1 x Nlay+1]
         % - Ns:    discretization order [1 x Nlay], each entry corresponds to one layer
-        % - Nudof: displacement digrees of freedom [1 x Nlay], each entry corresponds to one layer
+        % - Nudof: number of unknowns per node [1 x Nlay], each entry corresponds to one layer
+        %          (optional; usually omitted, polarization() sets it)
 
         % initialize geometry:
         if isscalar(Ns) && length(mats) > 1 % use same discretization for all layers
             Ns = Ns*ones(size(mats)); % expand into a vector of nodal numbers
         end
-		if nargin < 4, Nudof = 3*ones(size(Ns)); end % do after expanding Ns!
+		if nargin < 4, Nudof = []; end % the DOF maps are set up by polarization()
         if any(diff(rs) <= 0)
             error('GEWTOOL:Waveguide',...
             'All layers should have a positive thickness.');
@@ -112,7 +113,7 @@ methods
         for i = 1:length(Nunknowns)
             Nunknowns(i) = obj.lay{i}.Nunknowns(udof); % number of unknowns depends on the physics 
         end
-        if any(obj.geom.Nudof ~= Nunknowns) & ~isempty(obj.geom.gdofDBC)
+        if ~isequal(obj.geom.Nudof(:), Nunknowns(:)) && ~isempty(obj.geom.gdofDBC)
             warning('GEWTOOL:polarization:DBCconflict','The specified DOFs for Dirichlet BCs (DBCs) are no longer valid because the numbering of global DOFs changed with the new polarization. I am removing all DBCs.');
             obj.geom.gdofDBC = [];
         end
