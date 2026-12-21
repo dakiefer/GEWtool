@@ -18,7 +18,7 @@ function [cg] = groupVelAxial(dat)
 %
 % See also: energyVel, energyVelVec.
 % 
-% 2022-2024 - Daniel A. Kiefer, Institut Langevin, ESPCI Paris, France
+% 2022-2026 - Daniel A. Kiefer, Institut Langevin, ESPCI Paris, France
 
 if ~isscalar(dat) % compute recursively for every waveguide problem in the vector "dat"
     cg = arrayfun(@groupVelAxial,dat,'UniformOutput',false); % apply to every object in the array "dat"
@@ -39,15 +39,15 @@ L2 = gew.op.L2; % stiffness matrix in k^2
 L1 = gew.op.L1; % stiffness matrix in k
 w = dat.w/gew.np.fh0*gew.np.h0; % normalize frequency like the above operators
 k = dat.k*gew.np.h0; % wavenumbers
-Psi = dat.Psi;
+P = reshape(dat.Psi, numel(k), []).'; % eigenvectors as columns: [Ndof x Nk*Nw]
 
-cg = zeros(size(k)); 
-for i = 1:size(k,1)
-    for j = 1:size(k,2)
-        Psi0 = squeeze(Psi(i,j,:));
-        cg(i, j) = (Psi0'*(2*k(i,j).*L2 - 1i*L1)*Psi0) ./ (2*w(i,j)*Psi0'*M*Psi0);
-    end
-end
-cg = real(cg)*gew.np.fh0;
+% cg = Psi'*(2k L2 - i L1)*Psi / (2w Psi'*M*Psi) for every mode. Apply each
+% matrix once to all eigenvectors instead of forming 2k L2 - i L1 for every
+% mode, which would cost O(Ndof^2) memory traffic per mode:
+PL2P = sum(conj(P).*(L2*P), 1); % Psi'*L2*Psi for every mode [1 x Nk*Nw]
+PL1P = sum(conj(P).*(L1*P), 1); % Psi'*L1*Psi for every mode
+PMP  = sum(conj(P).*(M*P), 1);  % Psi'*M*Psi  for every mode
+cg = (2*k(:).'.*PL2P - 1i*PL1P) ./ (2*w(:).'.*PMP);
+cg = real(reshape(cg, size(k)))*gew.np.fh0;
 
 end
