@@ -108,10 +108,9 @@ methods
             end
             r = shiftdim(r,-2);           % radial coordinates, normalized
             % iku = 1i*dat.n.*u{l}; % ex.F = ik*u (k = dat.n == 0, circumferential waves)
-            uu = permute(u{l}, [1, 2, 5, 3, 4]); % [k,w,*,r,u] additional dimension for mult. with diff. mat.
-            dru = sum(shiftdim(Dr, -2).*uu, 4); % er.F = ∂u/∂r, dimension 4 is singleton
+            dru = permute(contraction(Dr, u{l}, 2, 3), [2, 3, 1, 5, 4]); % er.F = ∂u/∂r, dimension 4 is singleton
             uu = permute(u{l}, [1, 2, 3, 5, 4]); % [k,w,r,*,u] additional dimension * for mult. with (in*I + A)
-            Au = sum(1./r.*inIpA.*uu,5); % k = n/r
+            Au = sum(1./r.*inIpA.*uu,5); % k = n/r; inIpA depends on k: no contraction()
             % Fi(:,:,:,1,udof) = 0;  % ex.F = 0
             Fi(:,:,:,2,:) = Au;      % assign components ephi.F (always has 3 components thanks to inIpA))
             Fi(:,:,:,3,udof) = dru;  % assign components er.F

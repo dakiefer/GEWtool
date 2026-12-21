@@ -117,11 +117,8 @@ methods
             end
             r = shiftdim(r,-2);           % radial coordinates, normalized
             iku = 1i*dat.k.*u{l}*obj.np.h0; % ex.F = ik*u, normalized
-            uu = permute(u{l}, [1, 2, 5, 3, 4]); % additional dimension for mult. with diff. mat.
-            dru = sum(shiftdim(Dr, -2).*uu, 4); % er.F = ∂u/∂r, dimension 4 is singleton
-            uu = permute(u{l}, [1, 2, 3, 5, 4]); % additional dimension for mult. with (in*I + A)
-            Ad = shiftdim(inIpA, -3);
-            Au = sum(1./r.*Ad.*uu,5);
+            dru = permute(contraction(Dr, u{l}, 2, 3), [2, 3, 1, 5, 4]); % er.F = ∂u/∂r, dimension 4 is singleton
+            Au = 1./r.*permute(contraction(inIpA, u{l}, 2, 4), [2, 3, 4, 5, 1]); % ephi.F, dimension 4 is singleton
             Fi(:,:,:,1,udof) = iku;  % assign components ex.F
             Fi(:,:,:,2,:) = Au;   % assign components ephi.F
             Fi(:,:,:,3,udof) = dru;  % assign components er.F

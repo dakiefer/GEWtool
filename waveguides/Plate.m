@@ -233,8 +233,7 @@ methods
             lay = obj.lay{l};
             Dz = 1/lay.h*lay.D1*obj.np.h0;  % differentiation matrix, normalized
             iku = 1i*dat.k.*u{l}*obj.np.h0; % ex.F = ik*u, normalized
-            uu = permute(u{l}, [1, 2, 5, 3, 4]); % additional dimension for mult. with diff. mat.
-            dzu = sum(shiftdim(Dz, -2).*uu, 4); % ez.F = ∂u/∂z, dimension 4 is singleton
+            dzu = permute(contraction(Dz, u{l}, 2, 3), [2, 3, 1, 5, 4]); % ez.F = ∂u/∂z, dimension 4 is singleton
             Fi(:,:,:,1,:) = iku;  % assign components ex.F
             Fi(:,:,:,NudofL,:) = dzu;  % assign components ez.F
             F{l} = Fi; 
@@ -255,8 +254,7 @@ methods
             if isPiezoelectric(dat.gew)
                 lay = obj.lay{l};
                 Dz = 1/lay.h*lay.D1*obj.np.h0; % differentiation matrix, normalized
-                pphi = permute(phi{l}, [1, 2, 4, 3]); % additional dimension for mult. with diff. mat.
-                dzPhi = sum(shiftdim(Dz, -2).*pphi, 4); % ez.F = ∂u/∂z, dimension 4 is singleton
+                dzPhi = permute(contraction(Dz, phi{l}, 2, 3), [2, 3, 1]); % ez.G = ∂phi/∂z
                 Gi(:,:,:,xDim,:) = 1i*(dat.k*obj.np.h0).*phi{l};  % assign components ex.F, normalized
                 Gi(:,:,:,zDim,:) = dzPhi;  % assign components ez.F, already normalized
             end

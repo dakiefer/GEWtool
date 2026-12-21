@@ -8,6 +8,8 @@ Documents the changes to GEWtool.
 - FEATURE `install()` removes other GEWtool copies from the path and works from any current folder and on all platforms. `install('startup')` makes GEWtool permanent via your `startup.m`.
 - CHANGE  The wave operators `gew.op.M`, `L0`, `L1`, `L2` are now **sparse** matrices. This saves memory and speeds up computations for waveguides with many layers. The solvers still use dense matrices with `eig()` for small problems. If your own code calls `eig(A, B)` or `rcond()` on these matrices, convert them first with `full()`.
 - SPEEDUP `groupVelAxial` and `groupVel` are much faster, especially for waveguides with many layers.
+- SPEEDUP `displGrad` and `potentialGrad` (and thus `stress`, `strain`, power flux and energies) are faster and need much less memory for many nodes or many modes.
+- FEATURE `contraction(A, B, i, j)` sums over dimensions `i` of `A` and `j` of `B` as one matrix product, like `tensorprod` in MATLAB R2022a and newer.
 
 ## 2.1.1 (2026-02-27)
 

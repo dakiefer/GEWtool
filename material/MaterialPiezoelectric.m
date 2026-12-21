@@ -180,20 +180,13 @@ methods
             error('GEWTOOL:MaterialPiezoelectric', 'The displacement gradient F should have one more dimension than the potential gradient G.');
         end
         
-        % prepare variables (arrangement of dimensions, normalization):
-        dimsF = 1:ndims(F)+2; % new dimensions
-        dimsF = [dimsF(1:end-4) dimsF(end-1:end) flip(dimsF(end-3:end-2))]; % e.g. [1 2 3 6 7 5 4], where 6 and 7 are new dimensions
-        %          ↑ leading     ↑ new            ↑ transpose of F-dimensions
-        c = shiftdim( obj.c(udof,udof,udof,udof), -(length(dimsF)-4))/np.c0; % norm. stiffness: shift to correct dimension
-        F = permute(F, dimsF); % arrange so that dimensions of F and c overlap that are to be contracted
-        e = shiftdim( obj.e(udof,udof,udof), -(length(dimsF)-4))/np.e0; % norm. piezo-stress: shift to SAME dimension
+        c = obj.c(udof,udof,udof,udof)/np.c0; % normalized stiffness
+        en = obj.e(udof,udof,udof)/np.e0;     % normalized piezoelectric stress constants
+        nF = ndims(F); % F(..., m, n): tensor dimensions are the last two
+        nG = ndims(G); % G(..., m):    vector dimension is the last one
 
-        % contractions: T = c : F + G . e:
-        lastF   = length(dimsF); 
-        beforeF = length(dimsF)-1;
-        firstG  = ndims(G);
-        permGe = [1:firstG-1 firstG+1:ndims(e) firstG]; 
-        T = sum(sum( c.*F , lastF), beforeF) +  permute(sum( G.*e , firstG), permGe); % permute: remove singleton dimension in G*e
+        % contractions: T_ij = c_ijkl F_lk + G_m e_mij
+        T = contraction(F, c, [nF, nF-1], [3, 4]) + contraction(G, en, nG, 1);
     end
 
     function D = electricFluxDensity(obj, F, G, np, udof)
@@ -221,25 +214,13 @@ methods
             error('GEWTOOL:MaterialPiezoelectric', 'The displacement gradient F should have one more dimension than the potential gradient G.');
         end
 
-        % prepare variables (arrangement of dimensions, normalization):
-        dimsF = 1:ndims(F)+1; % new dimensions
-        dimsF = [dimsF(1:end-3) dimsF(end) flip(dimsF(end-2:end-1))]; % e.g. [1 2 3 6 5 4], where 6 is a new dimension
-        %          ↑ leading     ↑ new       ↑ transpose of F-dimensions
-        F = permute(F, dimsF); % arrange so that dimensions of F and c overlap that are to be contracted
+        epsn = obj.epsilon(udof,udof)/np.eps0; % normalized permittivity
+        en = obj.e(udof,udof,udof)/np.e0;      % normalized piezoelectric stress constants
+        nF = ndims(F); % F(..., m, n): tensor dimensions are the last two
+        nG = ndims(G); % G(..., m):    vector dimension is the last one
 
-        dimsG = 1:ndims(G)+1; % new dimensions
-        dimsG = [dimsG(1:end-2) dimsG(end) dimsG(end-1)]; % e.g. [1 2 3 6 5 4], where 6 is a new dimension
-        %          ↑ leading     ↑ new       ↑ G-dimension
-        G = permute(G, dimsG); 
-
-        epsilon = shiftdim( obj.epsilon(udof,udof), -(length(dimsF)-3))/np.eps0; % norm. stiffness: shift to correct dimension
-        e   = shiftdim( obj.e(udof,udof,udof), -(length(dimsF)-3))/np.e0; % norm. piezo-stress: shift to SAME dimension
-
-        % contractions:
-        lastF   = length(dimsF); 
-        beforeF = length(dimsF)-1;
-        lastG   = length(dimsG);
-        D = sum(sum( e.*F , lastF), beforeF) -  sum( epsilon.*G , lastG);
+        % contractions: D_i = e_ikl F_lk - epsilon_ij G_j
+        D = contraction(F, en, [nF, nF-1], [2, 3]) - contraction(G, epsn, nG, 2);
     end
 
     % maye the following should also be specialized for piezoelectric media: 
