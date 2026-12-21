@@ -27,7 +27,7 @@ function [dat] = computeZGVDirect(gew, opts)
 % Design of ZGVDirect(): B. Plestenjak, University of Ljubljana, Slovenia
 % 2022 - Daniel A. Kiefer, Institut Langevin, ESPCI Paris, France
 
-L2 = gew.op.L2; L1 = gew.op.L1; L0 = gew.op.L0; M = gew.op.M;
+L2 = full(gew.op.L2); L1 = full(gew.op.L1); L0 = full(gew.op.L0); M = full(gew.op.M);
 
 if nargin<2, opts=[]; end
 if ~isfield(opts,'sc_steps'),  opts.sc_steps=2;      end % number of staircase reduction steps

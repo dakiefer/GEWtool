@@ -337,7 +337,7 @@ methods
             error('GEWTOOL:cutoffFreq:chooseWaves', 'Matrices need to be at least of size 5x5.');
         end
         
-        wnCutoff = real(sqrt(eig(-obj.op.L0, obj.op.M, 'chol'))); % calculate cutoff frequencies
+        wnCutoff = real(sqrt(eig(-full(obj.op.L0), full(obj.op.M), 'chol'))); % calculate cutoff frequencies
         wnCutoff = sort(wnCutoff);
         if ~includeZeroFreq % remove 0 Hz: relative to 4th cutoff as we have at most 3 cutoffs at 0 Hz.
             wnCutoff = wnCutoff(wnCutoff > 1e-4*wnCutoff(5));

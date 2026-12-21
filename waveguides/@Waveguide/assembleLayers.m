@@ -5,26 +5,31 @@ function obj = assembleLayers(obj, udof, n)
 % - n:    circumferential order for cylindrical waveguide
 % This function modifies the argument "obj" passed by reference.
 % 
-% 2022-2024 - Daniel A. Kiefer, Institut Langevin, ESPCI Paris, France
+% The global matrices obj.op.M, L0, L1, L2 are sparse. Functions that need
+% dense matrices (e.g., eig) convert them with full().
+%
+% 2022-2026 - Daniel A. Kiefer, Institut Langevin, ESPCI Paris, France
 
 % geometry and material:
 geom = obj.geom; lays = obj.lay;
 np = obj.np;
 
 % initialize:
-L2 = zeros(geom.Ndof); L1 = zeros(geom.Ndof); 
-L0 = zeros(geom.Ndof); M  = zeros(geom.Ndof);
+Ndof = geom.Ndof; 
+L2 = sparse(Ndof, Ndof); L1 = sparse(Ndof, Ndof); 
+L0 = sparse(Ndof, Ndof); M  = sparse(Ndof, Ndof);
 for l = 1:geom.nLay
     % get operators of the layer l:
     lay = lays{l}; % layer l
     [L0lay, L1lay, L2lay] = lay.stiffnessOp(udof, np, lay.h, n);
     Mlay = lay.massOp(udof, np, lay.h);
-    % assemble into global matrices:
+    % assemble into global matrices. Sparse indexing is fast enough here:
+    % only one large block per layer (faster than triplets up to ~100 layers):
     dof = geom.gdofOfLay{l}; % global degrees of freedom for layer l
-    L2(dof,dof) = L2(dof,dof) + L2lay;
-    L1(dof,dof) = L1(dof,dof) + L1lay;
-    L0(dof,dof) = L0(dof,dof) + L0lay;
-     M(dof,dof) =  M(dof,dof) +  Mlay;
+    L2(dof,dof) = L2(dof,dof) + L2lay; %#ok<SPRIX>
+    L1(dof,dof) = L1(dof,dof) + L1lay; %#ok<SPRIX>
+    L0(dof,dof) = L0(dof,dof) + L0lay; %#ok<SPRIX>
+     M(dof,dof) =  M(dof,dof) +  Mlay; %#ok<SPRIX>
 end
 
 % use electrically open BCs per default (the V-term in the paper):

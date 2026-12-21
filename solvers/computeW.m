@@ -46,8 +46,8 @@ function dat = computeW(gews, k, nModes, opts)
         end
         if opti.sparse
             M = sparse(gew.op.M); L0 = sparse(gew.op.L0); L1 = sparse(gew.op.L1); L2 = sparse(gew.op.L2);
-        else
-            M = gew.op.M; L0 = gew.op.L0; L1 = gew.op.L1; L2 = gew.op.L2;
+        else % dense: eig() is faster for small matrices
+            M = full(gew.op.M); L0 = full(gew.op.L0); L1 = full(gew.op.L1); L2 = full(gew.op.L2);
         end
         if opti.standardEVP
             [H2, H1, H0, T] = transformToStandardEVP(L2, L1, L0, M);

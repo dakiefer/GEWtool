@@ -164,7 +164,7 @@ function [L2, L1, L0, M, fh0] = matrices_GEWtool(c, rho, N)
     mat.c = c; mat.rho = rho; h = 1;
     plate = Plate(mat, h, N);
     gew = plate.Lamb; 
-    L2 = gew.op.L2; L1 = gew.op.L1; L0 = gew.op.L0; M = gew.op.M; 
+    L2 = full(gew.op.L2); L1 = full(gew.op.L1); L0 = full(gew.op.L0); M = full(gew.op.M); % eig() needs dense matrices
     fh0 = gew.np.fh0;
 end
 

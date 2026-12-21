@@ -102,7 +102,7 @@ if isfield(opts, 'kStart'), opts.kStart = opts.kStart*gew.np.h0; end
 opts.Dk = opts.Dk*gew.np.h0; 
 opts.wmax = opts.wmax/gew.np.fh0*gew.np.h0; 
 
-L2 = gew.op.L2; L1 = gew.op.L1; L0 = gew.op.L0; M = gew.op.M;
+L2 = full(gew.op.L2); L1 = full(gew.op.L1); L0 = full(gew.op.L0); M = full(gew.op.M);
 
 warnStat = warning('query', 'MATLAB:nearlySingularMatrix');
 if ~opts.show, warning('off', 'MATLAB:nearlySingularMatrix'); end

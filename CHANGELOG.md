@@ -6,6 +6,8 @@ Documents the changes to GEWtool.
 
 - CHANGE  `install.m` no longer calls `savepath`: it only sets the path for the current session and tells you to run `install('startup')` to add GEWtool to your `startup.m`. If you installed GEWtool before, the old entries remain in your saved path until you remove them (Home -> Set Path) or `savepath` is called.
 - FEATURE `install()` removes other GEWtool copies from the path and works from any current folder and on all platforms. `install('startup')` makes GEWtool permanent via your `startup.m`.
+- CHANGE  The wave operators `gew.op.M`, `L0`, `L1`, `L2` are now **sparse** matrices. This saves memory and speeds up computations for waveguides with many layers. The solvers still use dense matrices with `eig()` for small problems. If your own code calls `eig(A, B)` or `rcond()` on these matrices, convert them first with `full()`.
+- SPEEDUP `groupVelAxial` and `groupVel` are much faster, especially for waveguides with many layers.
 
 ## 2.1.1 (2026-02-27)
 

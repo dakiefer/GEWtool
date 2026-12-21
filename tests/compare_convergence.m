@@ -92,7 +92,7 @@ function [L2, L1, L0, M, f0] = matrices_SEM(mat, N)
     plate = Plate(mat, 1, N);
     plate.np.h0 = 1; 
     gew = plate.Lamb; 
-    L2 = gew.op.L2; L1 = gew.op.L1; L0 = gew.op.L0; M = gew.op.M; 
+    L2 = full(gew.op.L2); L1 = full(gew.op.L1); L0 = full(gew.op.L0); M = full(gew.op.M); % eig() needs dense matrices
     f0 = gew.np.fh0;
 end
 
@@ -105,7 +105,7 @@ function [L2, L1, L0, M, f0] = matrices_FEM(mat, N)
     plate = Plate(mats, h/Nelem, Nnodes);
     plate.np.h0 = 1; % important here! otherwise h0 changes with Nelem
     gew = plate.Lamb; 
-    L2 = gew.op.L2; L1 = gew.op.L1; L0 = gew.op.L0; M = gew.op.M; 
+    L2 = full(gew.op.L2); L1 = full(gew.op.L1); L0 = full(gew.op.L0); M = full(gew.op.M); % eig() needs dense matrices
     f0 = gew.np.fh0;
 end
 

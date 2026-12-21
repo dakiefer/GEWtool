@@ -56,7 +56,7 @@ else
     error('GEWTOOL:computeZGV:wrongNumberOfArguments',...
         'Wrong number of input arguments.');
 end
-L2 = gew.op.L2; L1 = gew.op.L1; L0 = gew.op.L0; M = gew.op.M;
+L2 = full(gew.op.L2); L1 = full(gew.op.L1); L0 = full(gew.op.L0); M = full(gew.op.M);
 
 % algorithm options:
 if ~isfield(opts, 'beta_corr'), opts.beta_corr = true;      end % algorithm options
