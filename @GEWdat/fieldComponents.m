@@ -21,14 +21,21 @@ if ~isscalar(dat) % compute recursively for every waveguide problem in the vecto
     return;
 end
 
-Psi = zeros(dat.Nk, dat.Nw, dat.gew.geom.Ndof); % allocate with zeros
-Psi(:,:,dat.gew.geom.gdofFree) = dat.Psi;       % expand Psi with Dirichlet-BC nodes
+geom = dat.gew.geom; Psi = dat.Psi;
+gdofOfLay = geom.gdofOfLay; N = geom.N; Nudof = geom.Nudof; gdofFree = geom.gdofFree;
+indPsi = zeros(1, geom.Ndof);
+indPsi(gdofFree) = 1:numel(gdofFree); % position of each global dof in Psi, 0 if fixed (Dirichlet-BC)
 
-u = cell(dat.gew.geom.nLay, 1); % allocate 
-for l = 1:dat.gew.geom.nLay    
-    ulay = Psi(:,:,dat.gew.geom.gdofOfLay{l});
-    sz =  [dat.Nk, dat.Nw, dat.gew.geom.N(l), dat.gew.geom.Nudof(l)]; 
-    u{l} = reshape(ulay, sz);
+u = cell(geom.nLay, 1); % allocate 
+for l = 1:geom.nLay
+    ind = indPsi(gdofOfLay{l});
+    if all(ind) % read directly from Psi: avoids copying all of Psi
+        ulay = Psi(:,:,ind);
+    else % fill in the fixed dofs with zeros
+        ulay = zeros(dat.Nk, dat.Nw, numel(ind));
+        ulay(:,:,ind > 0) = Psi(:,:,ind(ind > 0));
+    end
+    u{l} = reshape(ulay, [dat.Nk, dat.Nw, N(l), Nudof(l)]);
 end
 
 end

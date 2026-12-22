@@ -20,10 +20,11 @@ end
 
 dof = 1:length(dat.gew.udof); % piezoelectric plate does not include potential in gew.udof
 
-field = dat.u;
-u = cell(size(field));
+u = dat.u;
 for i = 1:length(u) % for every layer
-    u{i} = field{i}(:,:,:,dof);
+    if size(u{i},4) > length(dof) % remove the potential (otherwise avoid the copy)
+        u{i} = u{i}(:,:,:,dof);
+    end
 end
 
 end
