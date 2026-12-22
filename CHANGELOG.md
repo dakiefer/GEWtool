@@ -13,6 +13,7 @@ Documents the changes to GEWtool.
 - BUGFIX  `stress`, `strain`, `electricFluxDensity` are now correct for **SH waves in plates**, also when piezoelectric. The tensors are of size 3x3 in this case.
 - BUGFIX  `poyntingVecTransverse` returned the z-component for **Lamb waves in plates** instead of zero. This also corrects `powerFluxTransverse`, `powerFluxMag`, `energyVelTransverse`, `energyVel`, `energyVelMag` and `normalizeReal` for lossy, non-symmetric plates.
 - BUGFIX  `excitabilityLUS` return zeros for SH waves instead of an empty array.
+- BUGFIX  `potential` is now correct for plates that **mix piezoelectric and elastic layers**.
 - FEATURE `contraction(A, B, i, j)` sums over dimensions `i` of `A` and `j` of `B` as one matrix product, like `tensorprod` in MATLAB R2022a and newer.
 
 ## 2.1.1 (2026-02-27)
