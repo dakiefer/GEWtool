@@ -252,16 +252,32 @@ methods
     end
 
     function obj = addDOFtoDBC(obj, gdof)
-        % addDOFtoDBC - Stages "gdof" to be fixed to zero after assemblage.
-        % The displacements at the indicated global degrees of freedom will be set to zero by assembleLayers().
-        % This function is used internally to implement the symmetric and anti-symmetric
-        % Lamb waves. Calling addDOFtoDBC() successively has a cumulative effect. 
+        % addDOFtoDBC - Homogeneous Dirichlet BCs: mark degrees of freedom to be fixed to zero.
+        %
+        % Use this function BEFORE assembling: it does not change the matrices in
+        % obj.op. The marked degrees of freedom are removed by the next call to
+        % assembleLayers(). If the matrices are already assembled, e.g., after 
+        % calling Lamb(), use fixGdof() instead. 
+        % 
+        % Calling addDOFtoDBC() successively has a cumulative effect. This function 
+        % is used internally to implement the symmetric and anti-symmetric waves.
+        % 
+        % Argument:
+        % - gdof:   global degrees of freedom, see Geometry.gdofBC and Geometry.gdofOfLay.
+        % 
+        % See also: fixGdof, assembleLayers.
         obj.geom.gdofDBC = unique([obj.geom.gdofDBC, gdof(:).']); % save for use after assembling the matrices
     end
     
     function obj = incorporateDirichletBCs(obj)
-        % incorporateDirichletBCs - Incorporates the Homogeneous Dirichlet BCs
-        % previously specified by addDOFtoDBC().
+        % incorporateDirichletBCs - Remove all degrees of freedom marked by addDOFtoDBC().
+        %
+        % This function is used internally by assembleLayers(). It is only valid 
+        % for newly assembled matrices that still contain all degrees of freedom. 
+        % Do not call it a second time. To fix further degrees of freedom, use
+        % fixGdof().
+        % 
+        % See also: fixGdof, addDOFtoDBC, assembleLayers.
         if isempty(obj.op)
             error('GEWTOOL:Waveguide:notassembled', 'Define the waveguide problem first by calling, e.g., fullyCoupled().');
             return
@@ -270,16 +286,49 @@ methods
         gdof = obj.geom.gdofDBC;
         for i=1:length(ops)
             opName = ops{i};
+            if isempty(obj.op.(opName)), continue; end % L1 is empty after linearizeInK()
             obj.op.(opName)(gdof,:) = []; % remove row
             obj.op.(opName)(:,gdof) = []; % remove column
         end
     end
 
     function obj = fixGdof(obj, gdof)
-        % fixGdof - Homogeneous Dirichlet BCs: Fixes the specified degrees of freedom.
-        % Equivalent to calling addDOFtoDBC() and incorporateDirichletBCs().
-        obj.addDOFtoDBC(gdof);
-        obj.incorporateDirichletBCs;
+        % fixGdof - Homogeneous Dirichlet BCs: fix degrees of freedom to zero.
+        %
+        % Use this function AFTER assembling, i.e., after calling Lamb(), LambS(), 
+        % fullyCoupled(), etc. The rows and columns of the specified degrees of 
+        % freedom are removed from the matrices in obj.op right away. To specify the 
+        % BCs before assembling, use addDOFtoDBC() instead. 
+        % 
+        % Calling fixGdof() successively has a cumulative effect. Degrees of freedom 
+        % that are already fixed are ignored. Always specify the global degrees of 
+        % freedom of the full problem: their numbering does not change when some of 
+        % them are fixed. 
+        % 
+        % Argument:
+        % - gdof:   global degrees of freedom, see Geometry.gdofBC and Geometry.gdofOfLay.
+        % 
+        % Example: 
+        % gew = plate.Lamb;                      % piezoelectric plate: [ux, uz, phi]
+        % gew.fixGdof(gew.geom.gdofBC{1}(3,1));  % potential phi = 0 at the bottom
+        % gew.fixGdof(gew.geom.gdofBC{1}(3,2));  % potential phi = 0 at the top
+        % 
+        % See also: addDOFtoDBC, assembleLayers.
+        if isempty(obj.op)
+            error('GEWTOOL:Waveguide:notassembled', 'Define the waveguide problem first by calling, e.g., fullyCoupled().');
+        end
+        if ~all(ismember(gdof, 1:obj.geom.Ndof), 'all')
+            error('GEWTOOL:Waveguide:wrongGdof', 'The degrees of freedom should be integers between 1 and %d.', obj.geom.Ndof);
+        end
+        ind = ismember(obj.geom.gdofFree, gdof); % position in the matrices (fixed DOFs are already removed)
+        obj.addDOFtoDBC(gdof); % remember (updates gdofFree)
+        ops = fieldnames(obj.op);
+        for i = 1:length(ops)
+            opName = ops{i};
+            if isempty(obj.op.(opName)), continue; end % L1 is empty after linearizeInK()
+            obj.op.(opName)(ind,:) = []; % remove row
+            obj.op.(opName)(:,ind) = []; % remove column
+        end
     end
 
     function ret = isPiezoelectric(obj)
