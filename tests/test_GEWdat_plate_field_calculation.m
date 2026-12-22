@@ -157,6 +157,23 @@ if exist('show', 'var') && show
     plot(dat.w(ind)/2/pi, cePos, '.')
 end
 
+%% transverse power flux
+% Lamb waves carry no power in transverse direction (y). A lossy, non-symmetric
+% plate is used, because the power flux in z-direction does not vanish there.
+matLossy = Material('steel'); matLossy.c = matLossy.c*(1 - 0.05i);
+gewL = Plate({matLossy, Material('aluminum')}, [1 1]*1e-3, [14 12]).Lamb;
+datL = computeK(gewL, 2*pi*[1 2]*1e6, 6);
+py = poyntingVecTransverse(datL);
+assert( isequal(size(py), [2 1]) && isequal(size(py{1}), [6 2 14]) && isequal(size(py{2}), [6 2 12]) )
+assert( all(py{1} == 0, 'all') && all(py{2} == 0, 'all') )
+Px = powerFluxAxial(datL);
+assert( all(abs(powerFluxMag(datL) - abs(Px)) <= 1e-12*abs(Px), 'all') )
+% coupled waves: same as the y-component of the power flux density vector
+datC = computeW(Plate(Material('triclinic'), 1e-3, 12).fullyCoupled, [1; 5]*1e3, 4);
+p = poyntingVec(datC); py = poyntingVecTransverse(datC);
+assert( max(abs(py{1}), [], 'all') > 0 ) % triclinic should have a transverse power flux
+assert( max(abs(py{1} - p{1}(:,:,:,2)), [], 'all') <= 1e-12*max(abs(p{1}), [], 'all') ) % 2 = y -> transverse component
+
 %% reset state of warnings
 % new block is run even if the previous tests fail (using "runtests")
 warning(warnStat); % reset warning state

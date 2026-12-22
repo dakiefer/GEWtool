@@ -4,7 +4,7 @@ function [py] = poyntingVecTransverse(dat)
 % The Poynting vector is p = -1/2 v^* . T . Its real part represents the
 % time-averaged power flux density vector. The transverse component is the
 % y-component and it is orthogonal to the wave vector k (which is in ex direction) 
-% and the plate's normal ez.
+% and the plate's normal ez. It is zero for Lamb waves in plates.
 % 
 % Usage: 
 % > py = poyntingVecTransverse(dat);
@@ -21,9 +21,14 @@ if ~isscalar(dat) % compute recursively for every waveguide problem in the vecto
     return;
 end
 
+y = find(dat.gew.udofGrad == dat.gew.udofTransverse); % position of the transverse component in T and D
+if isempty(y) % Lamb waves in plates: no transverse component
+    py = arrayfun(@(N) zeros([size(dat.w), N]), dat.gew.geom.N(:), 'UniformOutput', false);
+    return;
+end
+
 v = velocity(dat);
 T = stress(dat);     % inefficient: we compute components that we don't need
-y = dat.gew.udofTransverse; % 2 for Plate and Cylinder, 1 for Circumferential
 udof = dat.gew.udof;
 if size(v{1},4) == size(T{1},4) % reduced plain strain, i.e., [ux, uz] -> indices [1 2] instead of [1 3]
     udof = 1:length(udof);
