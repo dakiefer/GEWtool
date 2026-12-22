@@ -14,6 +14,8 @@ function exc = excitabilityLUS(dat, at)
 %   in computeW(), or (ii) restrict to the solutions in a given frequency range.
 %   Otherwise, more and more modes are considered with increasing discretization
 %   order. Plotting decibel values in [-40, 0] usually gives nice pictures.
+%   The excitability is zero for waves without axial or normal displacements, 
+%   e.g., SH waves.
 %
 %   Usage: 
 %   > exc = excitabilityLUS(dat, at); 
@@ -52,6 +54,11 @@ switch at
     otherwise 
         error('GEWTOOL:excitabilityLUS',...
             'Third argument should be one of "top" or "bottom"');
+end
+
+if ~all(ismember([dat.gew.udofAxial, 3], dat.gew.udof)) % e.g., SH waves
+    exc = zeros(size(dat.k)); 
+    return;
 end
 
 dat = normalizeReal(dat);

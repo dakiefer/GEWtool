@@ -73,3 +73,11 @@ P = powerFluxMag(normalizeReal(dat));
 assert(max(abs(P(:) - 1)) < tol, 'normalizeReal() should yield unit power flux.');
 P = crossPowerFlux(normalizeComplex(dat));
 assert(max(abs(abs(P(:)) - 1)) < tol, 'normalizeComplex() should yield unit cross power flux.');
+
+%% laser-ultrasonic excitability is zero
+dat = computeW(Plate(mat, h, N).sh, k, Nw);
+exc = excitabilityLUS(dat, 'top');
+assert(isequal(exc, zeros(Nk, Nw)), 'SH waves should have zero excitability.');
+dat = computeW(Plate(mat, h, N).Lamb, k, Nw); % Lamb waves are excitable
+exc = excitabilityLUS(dat, 'top');
+assert(isequal(size(exc), [Nk, Nw]) && all(exc > 0, 'all'), 'Lamb waves should have nonzero excitability.');
