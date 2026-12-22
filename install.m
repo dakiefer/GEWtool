@@ -65,7 +65,7 @@ if ~strcmp(option, 'startup')
     fprintf('install(''startup'')\n');
     return;
 end
-startupLine = sprintf('evalc("run(''%s'')"); %s', strrep(fullfile(root, 'install.m'), '''', ''''''), marker);
+startupLine = sprintf('[~] = evalc("run(''%s'')"); %s', strrep(fullfile(root, 'install.m'), '''', ''''''), marker);
 up = strsplit(userpath, pathsep); % userpath can contain several folders
 up = up(~cellfun(@isempty, up));
 if isempty(up)
@@ -78,7 +78,7 @@ lines = {}; % all lines of startup.m
 if isfile(startupFile)
     lines = splitlines(fileread(startupFile));
     if ~isempty(lines) && isempty(lines{end}), lines(end) = []; end % trailing newline
-    lines(endsWith(strtrim(lines), marker)) = []; % replace previous installations
+    lines(contains(strtrim(lines), marker)) = []; % replace previous installations
 end
 lines{end+1} = startupLine;
 fid = fopen(startupFile, 'w');
