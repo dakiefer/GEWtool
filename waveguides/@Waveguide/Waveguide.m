@@ -359,6 +359,15 @@ methods
         udof = obj.udofSH; % the SH-component corresponds to the transverse in-plane one
     end
 
+    function udof = udofGrad(obj)
+        % udofGrad - Components represented in the gradients and the fields.
+        % These are the components of the displacement gradient F, potential
+        % gradient G, stress, strain and electric flux density. They may differ
+        % from the displacement components "obj.udof". By default, all
+        % components are represented. Subclasses may reduce them.
+        udof = 1:3;
+    end
+
     % declare functions implemented in external files:
 	gew = assembleLayers(obj, udof, n)
 end

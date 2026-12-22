@@ -20,7 +20,7 @@ end
 
 G = potentialGrad(dat.gew,dat); % = zero if the plate is not piezoelectric
 F = displGrad(dat.gew,dat); 
-udof = dat.gew.udof; % E has same components as displacements u
+udof = dat.gew.udofGrad; % components represented in F, G and D
 
 D = cell(dat.gew.geom.nLay, 1); % allocate for each layer
 for l = 1:dat.gew.geom.nLay

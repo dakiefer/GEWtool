@@ -38,7 +38,7 @@ for l = 1:dat.gew.geom.nLay
     p{l} = permute(p{l}, [1 2 3 5 4]); % removes 4th dimension (singleton) 
     if isPiezoelectric(dat.gew)
         plElec =  1/2*real( phi{l}.*conj(-1i*w.*D{l}) ) ;
-        p{l}(:,:,:,udof) = p{l}(:,:,:,udof) + plElec; % plElec might be 2x1 while plMech could be 3x1 
+        p{l} = p{l} + plElec; % both have the components gew.udofGrad
     end
 end
 

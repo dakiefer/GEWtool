@@ -10,6 +10,7 @@ Documents the changes to GEWtool.
 - SPEEDUP `groupVelAxial` and `groupVel` are much faster, especially for waveguides with many layers.
 - SPEEDUP `displGrad` and `potentialGrad` (and thus `stress`, `strain`, power flux and energies) are faster and need much less memory for many nodes or many modes.
 - SPEEDUP `dat.u` and `displacement(dat)` are about three times faster for waveguides with many layers.
+- BUGFIX  `stress`, `strain`, `electricFluxDensity` are now correct for **SH waves in plates**, also when piezoelectric. The tensors are of size 3x3 in this case.
 - FEATURE `contraction(A, B, i, j)` sums over dimensions `i` of `A` and `j` of `B` as one matrix product, like `tensorprod` in MATLAB R2022a and newer.
 
 ## 2.1.1 (2026-02-27)

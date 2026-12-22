@@ -23,14 +23,6 @@ if nargin < 4, udof = [1;2;3]; end
 
 c = obj.c(udof,udof,udof,udof)/np.c0; % normalized stiffness
 nF = ndims(F); % F(..., m, n): tensor dimensions are the last two
-if isscalar(udof)
-    % TODO: wrong result. The singleton tensor dimensions of F are trailing and
-    % thus not stored by MATLAB, i.e., ndims(F) does not tell where they are.
-    % Previous implementation kept until fixed:
-    dims = [1:nF-2, nF+1, nF+2, nF, nF-1];
-    T = sum(sum(shiftdim(c, -(nF-2)).*permute(F, dims), nF+2), nF+1);
-else
-    T = contraction(F, c, [nF, nF-1], [3, 4]); % T_ij = c_ijkl F_lk (double contraction)
-end
+T = contraction(F, c, [nF, nF-1], [3, 4]); % T_ij = c_ijkl F_lk (double contraction)
 
 end

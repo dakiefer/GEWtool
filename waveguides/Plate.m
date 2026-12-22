@@ -222,20 +222,28 @@ methods
         gew.geom.symmetrized = true; 
     end
 
+    function udof = udofGrad(obj)
+        % udofGrad - Components represented in the gradients and the fields.
+        % The gradient always has x- and z-components (ex ik + ez ∂z). Hence,
+        % [1 3] for Lamb waves and [1 2 3] for SH and fully coupled waves.
+        udof = union(obj.udof, [1 3]);
+    end
+
     function F = displGrad(obj, dat)
         % displGrad - Displacement gradient of the provided field.
         F = cell(obj.geom.nLay, 1); % allocate for each layer
         u = displacement(dat); % extract displacements (piezoelec. plate also has potentials)
+        Ngrad = length(obj.udofGrad);               % number of components of the gradient
+        [~, uInd] = ismember(obj.udof, obj.udofGrad); % where to find the displacement components in F
         for l = 1:obj.geom.nLay
-            NudofL = size(u{l},4);
-            sizeF = [size(dat.w), obj.geom.N(l), NudofL, NudofL]; % size of F = grad u
+            sizeF = [size(dat.w), obj.geom.N(l), Ngrad, Ngrad]; % size of F = grad u
             Fi = zeros(sizeF); % allocate for displacement gradient F = grad u
             lay = obj.lay{l};
             Dz = 1/lay.h*lay.D1*obj.np.h0;  % differentiation matrix, normalized
             iku = 1i*dat.k.*u{l}*obj.np.h0; % ex.F = ik*u, normalized
             dzu = permute(contraction(Dz, u{l}, 2, 3), [2, 3, 1, 5, 4]); % ez.F = ∂u/∂z, dimension 4 is singleton
-            Fi(:,:,:,1,:) = iku;  % assign components ex.F
-            Fi(:,:,:,NudofL,:) = dzu;  % assign components ez.F
+            Fi(:,:,:,1,uInd) = iku;  % assign components ex.F
+            Fi(:,:,:,Ngrad,uInd) = dzu;  % assign components ez.F
             F{l} = Fi; 
         end 
     end
@@ -245,11 +253,11 @@ methods
         % G = grad(phi) = ex ik phi + ez ∂z phi
         G = cell(obj.geom.nLay, 1); % allocate for each layer
         phi = potential(dat);       % extract potentials (zero if no piezoelectricity)
-        Nudof = length(obj.udof);   % number of displacement components
+        Ngrad = length(obj.udofGrad); % number of components of the gradient
         xDim = 1;                  % index of x-components
-        zDim = obj.dofOutofplane(obj.udof); % index of z-components (2 or 3, depending on polarization)
+        zDim = obj.dofOutofplane(obj.udofGrad); % index of z-components (2 or 3, depending on polarization)
         for l = 1:obj.geom.nLay
-            sizeG = [size(dat.w), obj.geom.N(l), Nudof]; % same size as displacement vectors (depends on polarization)
+            sizeG = [size(dat.w), obj.geom.N(l), Ngrad]; % depends on polarization
             Gi = zeros(sizeG); % allocate for this layer
             if isPiezoelectric(dat.gew)
                 lay = obj.lay{l};

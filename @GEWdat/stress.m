@@ -24,11 +24,7 @@ if ~isscalar(dat) % compute recursively for every waveguide problem in the vecto
     return;
 end
 
-if isa(dat.gew, 'Plate')
-    udof = dat.gew.udof; % polarization (which of the ux, uy, uz components are represented)
-else
-    udof = 1:3; % Cylinder always has all stresses
-end
+udof = dat.gew.udofGrad; % components represented in F, G and T
 
 % retrieve required field(s): 
 F = displGrad(dat.gew, dat);
