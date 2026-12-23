@@ -23,8 +23,8 @@
 > [!NOTE]
 > **Coordinate system** convention is
 >
->   - plate: $e_x$-$e_y$-$e_z$ system: $e_x$ is the wavevector direction, $e_y$ is the transverse direction, $e_z$ is the normal to the plate surface
->   - cylinder: $e_x$-$e_{\phi}$-$e_r$ system: $e_x$ is the wavevector direction, $e_{\phi}$ is the angular direction, $e_r$ is the radial direction
+>   - plate: $e_x\text{-}e_y\text{-}e_z$ system: $e_x$ is the wavevector direction, $e_y$ is the transverse direction, $e_z$ is the normal to the plate surface
+>   - cylinder: $e_x\text{-}e_{\phi}\text{-}e_r$ system: $e_x$ is the wavevector direction, $e_{\phi}$ is the angular direction, $e_r$ is the radial direction
 
 > [!NOTE]
 > **Coming soon**:
