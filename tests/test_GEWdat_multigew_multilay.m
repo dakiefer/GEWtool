@@ -123,6 +123,9 @@ end
 zgv = computeZGV(gew(i), dat(i));
 datK = computeK(gew(i), zgv.w(1)*1.001, 16); % 10 propagating (±k) and 6 complex modes
 isReal = abs(imag(datK.k)) < 1e-10*abs(datK.k); % propagating modes
+clear cleanup % when rerun as a script: restore the state now instead of when overwriting "cleanup" below
+warnStat = warning('off', 'GEWTOOL:normalizeReal:complex'); % issued on purpose: do not display, lastwarn still registers it
+cleanup = onCleanup(@() warning(warnStat)); % restore even if the test fails
 lastwarn('');
 datKN = normalizeReal(datK); % also contains complex modes
 [~, id] = lastwarn;
@@ -165,6 +168,9 @@ assert(max(abs(abs(PxN(isReal)) - 1)) < 1e-8, 'Real modes should have unit power
 assert(isequal(sign(PxN(isReal)), sign(Px(isReal))), 'The sign of the power flux should be kept.');
 % missing partner of a complex mode: warning, mode stays unchanged
 datK11 = computeK(gew(i), zgv.w(1)*1.001, 11); % the 11th mode is complex without partner
+clear cleanup % when rerun as a script: restore the state now instead of when overwriting "cleanup" below
+warnStat = warning('off', 'GEWTOOL:normalizeComplex:noPartner'); % issued on purpose: do not display, lastwarn still registers it
+cleanup = onCleanup(@() warning(warnStat)); % restore even if the test fails
 lastwarn('');
 datK11N = normalizeComplex(datK11);
 [~, id] = lastwarn;

@@ -13,6 +13,11 @@ N = 5;
 matIso = Material('steel');
 matTri = Material('triclinic');
 
+% do not display the warnings issued on purpose (lastwarn() still registers them):
+clear cleanup % when rerun as a script: restore the state now instead of when overwriting "cleanup" below
+warnStat = warning('off', 'GEWTOOL:Waveguide:donotdecouple');
+cleanup = onCleanup(@() warning(warnStat)); % restore even if a test fails
+
 %% plate on symmetry axis
 % test return value of decouplesLambvsSH()
 plate = Plate(matIso,h,N);
@@ -36,7 +41,6 @@ lastwarn('', ''); % reset warnings
 gew = plate.Lamb; 
 [warnMsg, warnId] = lastwarn(); 
 assert(strcmp(warnId, 'GEWTOOL:Waveguide:donotdecouple'))
-disp('Warning issued on purpose. Testing.')
 
 %% cylinder longitudinal waves on-symmetry
 n = 0;
@@ -65,7 +69,6 @@ lastwarn('', ''); % reset warnings
 gew = cyl.longitudinal; 
 [warnMsg, warnId] = lastwarn(); 
 assert(strcmp(warnId, 'GEWTOOL:Waveguide:donotdecouple'))
-disp('Warning issued on purpose. Testing.')
 
 %% cylinder flexural waves on-symmetry
 n = 1;
@@ -80,7 +83,6 @@ lastwarn('', ''); % reset warnings
 gew = cyl.Lamb(n); % longitudinal() automatically sets n = 0
 [warnMsg, warnId] = lastwarn(); 
 assert(strcmp(warnId, 'GEWTOOL:Waveguide:donotdecouple'))
-disp('Warning issued on purpose. Testing.')
 
 %% cylinder flexural waves off-symmetry
 n = 1; 
@@ -95,7 +97,6 @@ lastwarn('', ''); % reset warnings
 gew = cyl.Lamb(n); % longitudinal() automatically sets n = 0
 [warnMsg, warnId] = lastwarn(); 
 assert(strcmp(warnId, 'GEWTOOL:Waveguide:donotdecouple'))
-disp('Warning issued on purpose. Testing.')
 
 %% cylinder circumferential waves on-symmetry
 
@@ -122,7 +123,6 @@ lastwarn('', ''); % reset warnings
 gew = cyl.Lamb; 
 [warnMsg, warnId] = lastwarn(); 
 assert(strcmp(warnId, 'GEWTOOL:Waveguide:donotdecouple'))
-disp('Warning issued on purpose. Testing.')
 
 %% call polarization() directly 
 udof = [1 3];
@@ -140,4 +140,3 @@ gew = plate.polarization(udof,0);
 gew = gew.assembleLayers(udof,0);
 [warnMsg, warnId] = lastwarn(); 
 assert(strcmp(warnId, 'GEWTOOL:Waveguide:donotdecouple'))
-disp('Warning issued on purpose. Testing.')
