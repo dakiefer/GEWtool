@@ -16,22 +16,22 @@
 [![GitHub](assets/logo_github.svg)](https://github.com/dakiefer/GEWtool) Code repository: [https://github.com/dakiefer/GEWtool](https://github.com/dakiefer/GEWtool)
 
 > [!WARNING]
-> **v2.0 introduces the following backward-incompatibilities**:
+> **Recently introduced backward-incompatibilities**:
 >
-> - directory structure updated: you will need to re-run `install.m` after updating to v2.0.
-> - postprocessing functions: now only require the `GEWdat` object returned by the solver, e.g., 
->   `cex = energyVelAxial(dat);` instead of `cex = energyVelAxial(gew,dat);`
-> - `rotateEuler()` changed from extrinsic to intrinsic rotations! This only affects you if you do several rotations in a row. Reverse the order of the rotation sequence in your old scripts to get the same results as previously. See `help rotateEuler` for more information.
-> - changed coordinate system
->   - plate: ex-ey-ez system: ex is propagation direction, _ez is normal_ to the plate surface (previously, this was ey)
->   - cylinder: ex-ephi-er system: ex is propagation direction, er is the radial direction
+> - `install` no longer makes the installation permanent; use `install('startup')` instead.
+
+> [!NOTE]
+> **Coordinate system** convention is
+>
+>   - plate: $e_x$-$e_y$-$e_z$ system: $e_x$ is the wavevector direction, $e_y$ is the transverse direction, $e_z$ is the normal to the plate surface
+>   - cylinder: $e_x$-$e_{\phi}$-$e_r$ system: $e_x$ is the wavevector direction, $e_{\phi}$ is the angular direction, $e_r$ is the radial direction
 
 > [!NOTE]
 > **Coming soon**:
 >
 > - Leaky waves
-> 
-> Contact me if you have questions:  [daniel.kiefer@espci.fr](mailto:daniel.kiefer@espci.fr)
+
+Contact me if you have questions:  [daniel.kiefer@espci.fr](mailto:daniel.kiefer@espci.fr)
 
 ## Example: Lamb waves
 
@@ -64,7 +64,7 @@ All data is available for postprocessing and visualization in the returned objec
 ```matlab
 k = linspace(1e-2, 12, 200)/h;          % use more wavenumbers
 gew = plate.Lamb;                       % choose all Lamb waves this time
-dat = computeW(gew, k, 7);              % compute
+dat = computeW(gew, k, 7);              % compute 7 modes
 exc = excitabilityLUS(dat, 'top');      % vx*uz at top surface 
                                         % (value of 1 at 100x median)
 exc = 20*log10(exc);                    % in decibel
@@ -81,16 +81,16 @@ title('laser-ultrasonic excitability in dB')
 Add `GEWtool` and the relevant subfolders to the Matlab path:
 
 1. change to the `GEWtool` folder (e.g., by navigating or using `cd`)
-2. execute `install`
+2. execute `install('startup')`
 3. done!
 
-This puts GEWtool on the path of the current session only; the saved path is not modified. To make GEWtool available in every future session, execute `install('startup')`. It adds GEWtool to your `startup.m`. You can call `install` at any time, it replaces any other GEWtool copy on the path with the current one.
+This puts GEWtool on the Matlab path and adds a call to the install-function in your `startup.m`, the saved path is not modified. To add it only for the current session, use a plain `install`. You can call `install()` at any time to replace any other GEWtool copy on the path with the current one.
 
 **Updating from an earlier installation:** earlier versions of `install` saved the path permanently. To clean your saved path: in the Matlab GUI go to Home → Set Path, remove all entries containing "GEWtool" and save. To install the new version proceed as indicated above.
 
 ## Getting started
 
-To get started, explore the `examples` directory. 
+To get started, explore the `examples` directory, in particular `Lamb_waves.m` and `Lamb_waves_complex.m`.
 
 You can also display help for all functions and classes, e.g., by typing `help Plate`. The most important ones are
 
@@ -105,9 +105,9 @@ You can also display help for all functions and classes, e.g., by typing `help P
 
 ## Mathematical and physical background
 
-GEWtool implements the *Spectral Element Method (SEM)* (higher-order Finite Elements) to solve the *waveguide problem*, i.e., the boundary value problem that describes wave propagation in the structure. Such an approach is commonly qualified as 'semi-analytical'. Contrary to classical root-finding of the characteristic equation, this method does not miss solutions. Moreover, unlike Finite Elements, the Spectral Elements lead to small but dense matrices. 
+GEWtool implements the *Spectral Element Method (SEM)* (higher-order Finite Elements) to solve the *waveguide problem*, i.e., the boundary value problem that describes wave propagation in the structure. Such an approach is commonly qualified as 'semi-analytical'. Contrary to classical root-finding of the characteristic equation, this method does not miss solutions. Moreover, unlike Finite Elements, the Spectral Elements lead to small matrices that are dense within each layer/element.
 
-Solusions are computed with machine precision provided you have set the number of nodes `N` sufficiently high. The higher you go in frequency-thickness, the higher `N`  should be. As a rule of thumb: half of the obtained modes will be accurate. The figure below shows the convergence with respect to the Rayleigh-Lamb root of the S1 mode at 5.6 rad/mm in an aluminum plate (solution close to 5 MHz mm). This root has been computed with numerical precision using Matlab's fzero() function. A [Spectral Collocation](https://github.com/dakiefer/GEW_dispersion_script) Method (SCM) is shown in comparison as well as the classical linear Finite Elements Method (FEM) that is also implemented in GEWtool. When using SEM, GEWtool attains 10 digits accuracy with `N` = 13 (matrices of size 26x26) in this case.
+Solutions are computed with machine precision provided you have set the number of nodes `N` sufficiently high. The higher you go in frequency-thickness, the higher `N`  should be. As a rule of thumb: half of the obtained modes will be accurate. The figure below shows the convergence with respect to the Rayleigh-Lamb root of the S1 mode at 5.6 rad/mm in an aluminum plate (solution close to 5 MHz mm). This root has been computed with numerical precision using Matlab's fzero() function. A [Spectral Collocation](https://github.com/dakiefer/GEW_dispersion_script) Method (SCM) is shown in comparison as well as the classical linear Finite Elements Method (FEM) that is also implemented in GEWtool. When using SEM, GEWtool attains 10 digits accuracy with `N` = 13 (matrices of size 26x26) in this case.
 
 ![relative error w.r.t. Rayleigh-Lamb root](assets/convergence.jpg)
 
@@ -177,7 +177,7 @@ Hauke Gravenkamp, Claire Prada, Matt Clark, Pierre Chantelot and Michael Ponscha
 
 ## Author
 
-2022–2026 – Daniel A. Kiefer, Institut Langevin, ESPCI Paris, Université PSL, CNRS.
+2022–2027 – Daniel A. Kiefer, Institut Langevin, ESPCI Paris, Université PSL, CNRS.
 
 I have several years of experience in waveguide modeling and numerical implementations thereof. In January 2022 I decided to create a new modular and versatile code from scratch. The result is GEWtool. My hope is that it be a valuable research tool and at the same time a helpful educational resource for those interested in numerical methods and elastic waves.
 

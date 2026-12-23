@@ -4,18 +4,47 @@ Documents the changes to GEWtool.
 
 ## Unreleased
 
-- CHANGE  `install.m` no longer calls `savepath`: it only sets the path for the current session and tells you to run `install('startup')` to add GEWtool to your `startup.m`. If you installed GEWtool before, the old entries remain in your saved path until you remove them (Home -> Set Path) or `savepath` is called.
-- FEATURE `install()` removes other GEWtool copies from the path and works from any current folder and on all platforms. `install('startup')` makes GEWtool permanent via your `startup.m`.
+- CHANGE  `install.m` no longer calls savepath(): it only sets the path for the current session. To **make the installation permanent** run `install('startup')`, which adds the call to your `startup.m` (see `edit startup`). If you installed GEWtool before, the old entries remain in your saved path until you remove them (Home -> Set Path). A local `startup.m` allows to use a different GEWtool version per working folder.
+- CHANGE `crossPowerFlux` now returns `Pmn` as a [Nk x Nw] matrix of each mode $k$ with its partner at $k^*$, instead of a [Nk x Nk x Nw] array of all combinations of modes. You can still construct this sparse array by iteratively providing the additional argument `partner`. New return values are `partner` and `found`. See the help.
+- FEATURE `normalizeReal` now allows data computed at constant frequency. 
+- SPEEDUP `groupVelAxial` and `groupVel` are much faster (scale linearly instead of quadratically), especially for waveguides with many layers.
+- SPEEDUP `dat.u` and `displacement` are about three times faster for waveguides with many layers. They avoid unnecessary temporary arrays.
+- SPEEDUP `displGrad`, `potentialGrad` and dependent functions are faster and need much less memory for many nodes or many modes. Achieved using `contraction()`.
+- SPEEDUP `computeK` and `traceModes` use vectorized sorting of eigenvectors.
+- SPEEDUP `normalizeReal` by working directly on eigenvectors dat.Psi instead of dat.u.
+- FEATURE `sortAndCrop` to resort and **remove NaN entries** of removed modes.
+- FEATURE `traceModes` to manually **reorder complex k solutions by proximity**. 
+- FEATURE `matchModesAtConstW` **finds best match between modes of two datasets** computed at the same frequencies. Use this to match solutions of a perturbed waveguide. 
+- FEATURE `extrudeAxial` **extrudes the field by exp(1i*k*x)**.
+- FEATURE `addDOFtoDBC` remembers global dofs to be fixed  at assemble-time. `incorporateDirichletBCs` removes the corresponding global dofs from the assembled matrices. `fixGdof` adds the global dof to the DBC list and incorporates it directly.
+- FEATURE `GEWinspector` improved plotting. Show selected mode indices. Extrude wave fields.
+- FEATURE `GEWdat` now remembers whether data is at constant frequency (`w`), wavenumber (`k`), or just a list of (w,k) (`none`). The solvers set this correctly.
+- FEATURE `contraction(A, B, i, j)` sums over dimensions `i` of `A` and `j` of `B` as one matrix product, like `tensorprod` in MATLAB R2022a and newer. Efficient thanks to Matlab's BLAS call for matrix-vector products.
+- FEATURE added `Material.isClose(a, b, tol)`.
+- FEATURE Added materials to the database.
 - CHANGE  The wave operators `gew.op.M`, `L0`, `L1`, `L2` are now **sparse** matrices. This saves memory and speeds up computations for waveguides with many layers. The solvers still use dense matrices with `eig()` for small problems. If your own code calls `eig(A, B)` or `rcond()` on these matrices, convert them first with `full()`.
-- SPEEDUP `groupVelAxial` and `groupVel` are much faster, especially for waveguides with many layers.
-- SPEEDUP `displGrad` and `potentialGrad` (and thus `stress`, `strain`, power flux and energies) are faster and need much less memory for many nodes or many modes.
-- SPEEDUP `dat.u` and `displacement(dat)` are about three times faster for waveguides with many layers.
-- BUGFIX  `stress`, `strain`, `electricFluxDensity` are now correct for **SH waves in plates**, also when piezoelectric. The tensors are of size 3x3 in this case.
-- BUGFIX  `poyntingVecTransverse` returned the z-component for **Lamb waves in plates** instead of zero. This also corrects `powerFluxTransverse`, `powerFluxMag`, `energyVelTransverse`, `energyVel`, `energyVelMag` and `normalizeReal` for lossy, non-symmetric plates.
-- BUGFIX  `excitabilityLUS` return zeros for SH waves instead of an empty array.
-- BUGFIX  `potential` is now correct for plates that **mix piezoelectric and elastic layers**.
-- BUGFIX  `Waveguide.fixGdof` can now be called **repeatedly** and also after `LambS`, `LambA`, etc., where some degrees of freedom are already fixed.
-- FEATURE `contraction(A, B, i, j)` sums over dimensions `i` of `A` and `j` of `B` as one matrix product, like `tensorprod` in MATLAB R2022a and newer.
+- CHANGE `Geometry` now uses **dependent properties** for consistency and **caching** for speed.
+- CHANGE `polarization` no longer calls `assembleLayers`. This is done in `fullyCoupled`, `Lamb`, etc. 
+- CHANGE `Material.transformBasis` **no longer rounds**. Instead, do comparisons of materials with relative tolerance using `Material.isClose(a, b, tol)`.
+- CHANGE `Material.slownessCurve` improved choice of axes in the plane of rotation (ex is now usually on the horizontal, ey on the vertical, unless the rotation axis is (almost) collinear with ex).
+- CHANGE `Waveguide` avoids computing the dof map when initializing the Geometry. Done calling polarization().
+- BUGFIX stacking of **piezoelectric and elastic** layers now works independent of layer ordering. `potential` is now correct in this case.
+- BUGFIX `crossPowerFlux` now **works for piezoelectric waveguides** and was validated. `normalizeComplex` now uses crossPowerFlux.
+- BUGFIX `stress`, `strain`, `electricFluxDensity` and dependent functions are now correct for **SH waves in plates**, also when piezoelectric. The gradient fields are of size 3x3 in this case.
+- BUGFIX `Waveguide.fixGdof` can now be called **repeatedly** and also after `LambS`, `LambA`, etc., where some degrees of freedom are already fixed.
+- BUGFIX `extractModes` correctly handles arrays of dats as well as (w,k)-lists.
+- BUGFIX `GEWdat` now **ensures that eigenvectors Psi are always Nk x Nw x NgdofFree**, even when Nw = 1.
+- BUGFIX `isInvariantOnReflection` and `decouplesSA` wrongly returned true for some specific cases.
+- BUGFIX `poyntingVecTransverse` incorrectly returned the z-component for Lamb waves in plates instead of zero. Relevant for lossy, non-symmetric plates, where pz≠0.
+- BUGFIX `excitabilityLUS` now correctly returns zeros for SH waves instead of an empty array.
+- BUGFIX `GEWdat.plot` avoids running into NaN error when determining frequency range to plot.
+- BUGFIX `Material.eq` ensure same class and compares with a relative tolerance.
+- BUGFIX `computeK` correct `opt.target` for multi-problem Waveguide objects.
+- BUGFIX `GEWintegrate` now correctly returns total integral of symmetrized geometry.
+- BUGFIX `Plate.symmetrizeGeometry` keeps the original normalization parameters for consistency.
+- BUGFIX `Layer.eq` corrected thickness comparison.
+- BUGFIX `computeZGV` eigenvectors are now always sorted as k and w. Corrected argument checks that lead to wrong code execution.
+- BUGFIX `Geometry.layerNodeCompOf` corrected for multilayered waveguides.
 
 ## 2.1.1 (2026-02-27)
 
