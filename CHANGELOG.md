@@ -2,7 +2,7 @@
 
 Documents the changes to GEWtool.
 
-## Unreleased
+## 2.2 (2026-12-23)
 
 - CHANGE  `install.m` no longer calls savepath(): it only sets the path for the current session. To **make the installation permanent** run `install('startup')`, which adds the call to your `startup.m` (see `edit startup`). If you installed GEWtool before, the old entries remain in your saved path until you remove them (Home -> Set Path). A local `startup.m` allows to use a different GEWtool version per working folder.
 - CHANGE `crossPowerFlux` now returns `Pmn` as a [Nk x Nw] matrix of each mode $k$ with its partner at $k^*$, instead of a [Nk x Nk x Nw] array of all combinations of modes. You can still construct this sparse array by iteratively providing the additional argument `partner`. New return values are `partner` and `found`. See the help.
